@@ -19,7 +19,7 @@ asynchronously after the transaction commits (`logTaskExecutor`), so logging nev
 | username | String | Operator |
 | module | String | Module (from `@Log` or the class) |
 | summary | String | What was done (from `@Log` or the method) |
-| ip | String | Client IP |
+| ip | String | Client IP (trusted proxies only — see [Configuration](../guide/configuration.md#request-log)) |
 | address | String | IP location |
 | systemName | String | Operating system |
 | browser | String | Browser |
@@ -34,7 +34,7 @@ asynchronously after the transaction commits (`logTaskExecutor`), so logging nev
 |--------|----------|------------|-------------|
 | POST | `/admin/operation-log` | `monitor:operlog:list` | Paginated list |
 | POST | `/admin/operation-log/delete` | `monitor:operlog:remove` | Delete selected entries |
-| POST | `/admin/operation-log/clear` | `monitor:operlog:list` | Delete all entries |
+| POST | `/admin/operation-log/clear` | `monitor:operlog:remove` | Delete all entries |
 
 ## Login Logs
 
@@ -64,7 +64,7 @@ asynchronously after the transaction commits (`logTaskExecutor`), so logging nev
 |--------|----------|------------|-------------|
 | POST | `/admin/login-log` | `monitor:logininfor:list` | Paginated list |
 | POST | `/admin/login-log/delete` | `monitor:logininfor:remove` | Delete selected entries |
-| POST | `/admin/login-log/clear` | `monitor:logininfor:list` | Delete all entries |
+| POST | `/admin/login-log/clear` | `monitor:logininfor:remove` | Delete all entries |
 
 ## Browser, OS and Location
 

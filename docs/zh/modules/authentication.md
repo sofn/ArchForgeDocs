@@ -92,7 +92,7 @@ SystemLoginUser loginUser = LoginContext.getAdminUser();
 
 仍然是双层：
 
-1. **RSA** —— 登录密码的传输加密。服务端要求登录密码用 `arch-forge.rsa-private-key` 对应的公钥做 RSA 加密（PKCS#1 v1.5）。prod profile 解不开就拒绝（错误码 `10106`，"密码解密失败"）；其他 profile 回退为按原文处理。**目前自带的管理端界面发送的是明文密码**，所以 prod 部署需要一个会加密密码的登录客户端。
+1. **RSA** —— 登录密码的传输加密：**RSA-OAEP / SHA-256**。管理端登录页从 `GET /admin/auth/getConfig` 取 `rsaPublicKey`（由 `arch-forge.rsa-private-key` 推导），用浏览器自带的 WebCrypto 加密，不需要额外的库。prod 下解不开的密码按"用户名或密码错误"处理（`10101`），并计入登录失败锁定；其他 profile 回退为按原文处理。没有安全上下文时（非 localhost 的纯 HTTP），浏览器没有 WebCrypto，会发送明文——prod 请用 HTTPS。
 2. **BCrypt** —— 数据库中存储哈希
 
 ## 公开接口（管理端）

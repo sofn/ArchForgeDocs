@@ -49,7 +49,7 @@ openssl pkcs8 -topk8 -inform PEM -outform DER -in private.pem -out private.der -
 base64 private.der
 ```
 
-将 Base64 编码的私钥设置到 `arch-forge.rsa-private-key`（`ARCH_FORGE_RSA_PRIVATE_KEY`）。登录客户端用对应的公钥加密密码——prod 拒绝解不开的密码，而自带的管理端界面目前还不加密（见[认证鉴权](../modules/authentication.md#密码加密)）。
+将 Base64 编码的私钥设置到 `arch-forge.rsa-private-key`（`ARCH_FORGE_RSA_PRIVATE_KEY`）。服务端据此推导公钥，通过 `GET /admin/auth/getConfig` 交给管理端登录页，登录页用 RSA-OAEP / SHA-256 加密密码。这需要安全上下文——prod 请用 HTTPS（见[认证鉴权](../modules/authentication.md#密码加密)）。
 
 ## 生产环境配置
 

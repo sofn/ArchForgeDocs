@@ -92,7 +92,7 @@ SystemLoginUser loginUser = LoginContext.getAdminUser();
 
 Two layers still apply:
 
-1. **RSA** — transport encryption of the login password. The server expects the login password RSA-encrypted (PKCS#1 v1.5) with the public key of `arch-forge.rsa-private-key`. The prod profile rejects a password it cannot decrypt (code `10106`, "密码解密失败"); other profiles fall back to the password as sent. **The stock admin UI sends the password unencrypted today**, so a prod deployment needs a login client that encrypts it.
+1. **RSA** — transport encryption of the login password: **RSA-OAEP / SHA-256**. The admin login page fetches `rsaPublicKey` from `GET /admin/auth/getConfig` (derived from `arch-forge.rsa-private-key`) and encrypts with the browser's WebCrypto — no library. In prod a password the server cannot decrypt is answered like a wrong password (`10101`) and counts towards the lockout; other profiles fall back to the password as sent. Without a secure context (plain HTTP on a non-localhost host) the browser has no WebCrypto and sends the password as typed — serve prod over HTTPS.
 2. **BCrypt** — stored hash in the database
 
 ## Public Endpoints (admin)

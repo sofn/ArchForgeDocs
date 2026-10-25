@@ -16,7 +16,7 @@ ArchForge 在数据库里保存两类审计日志：带注解的管理端操作�
 | username | String | 操作人 |
 | module | String | 模块（取自 `@Log` 或类名） |
 | summary | String | 操作摘要（取自 `@Log` 或方法名） |
-| ip | String | 客户端 IP |
+| ip | String | 客户端 IP（只信任可信代理，见[配置管理](../guide/configuration.md#请求日志)） |
 | address | String | IP 归属地 |
 | systemName | String | 操作系统 |
 | browser | String | 浏览器 |
@@ -31,7 +31,7 @@ ArchForge 在数据库里保存两类审计日志：带注解的管理端操作�
 |------|----------|------|------|
 | POST | `/admin/operation-log` | `monitor:operlog:list` | 分页查询 |
 | POST | `/admin/operation-log/delete` | `monitor:operlog:remove` | 删除选中记录 |
-| POST | `/admin/operation-log/clear` | `monitor:operlog:list` | 删除全部记录 |
+| POST | `/admin/operation-log/clear` | `monitor:operlog:remove` | 删除全部记录 |
 
 ## 登录日志
 
@@ -61,7 +61,7 @@ ArchForge 在数据库里保存两类审计日志：带注解的管理端操作�
 |------|----------|------|------|
 | POST | `/admin/login-log` | `monitor:logininfor:list` | 分页查询 |
 | POST | `/admin/login-log/delete` | `monitor:logininfor:remove` | 删除选中记录 |
-| POST | `/admin/login-log/clear` | `monitor:logininfor:list` | 删除全部记录 |
+| POST | `/admin/login-log/clear` | `monitor:logininfor:remove` | 删除全部记录 |
 
 ## 浏览器、系统与归属地
 

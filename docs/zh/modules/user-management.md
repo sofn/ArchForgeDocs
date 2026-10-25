@@ -58,7 +58,7 @@
 ## 登录规则与密码安全
 
 - 登录管理端需要 `status = 1`、未删除，并且有角色——超级管理员（`isAdmin`）除外。否则拒绝登录。
-- 服务端要求登录密码用 `arch-forge.rsa-private-key` 对应的公钥做 RSA 加密（PKCS#1 v1.5）。prod profile 解不开就拒绝（错误码 `10106`，"密码解密失败"）；其他 profile 回退为按原文处理。**目前自带的管理端界面发送的是明文密码**，所以 prod 部署需要一个会加密密码的登录客户端。解密后的密码与 BCrypt 哈希比对。
+- 登录页用服务端公钥（`getConfig` → `rsaPublicKey`）以 RSA-OAEP / SHA-256 加密密码；服务端用 `arch-forge.rsa-private-key` 解密后与 BCrypt 哈希比对。见[认证鉴权](./authentication.md#密码加密)。
 - 创建用户与重置密码时，新密码放在请求体里（请使用 HTTPS），服务端只保存 BCrypt 哈希。
 
 ## 服务层

@@ -63,7 +63,7 @@ The user page shows the department tree on the left (`POST /admin/dept`, which a
 
 - An admin login needs `status = 1`, a user that is not deleted, and a role — unless the user is a super administrator
   (`isAdmin`). Otherwise the login is refused.
-- The server expects the login password RSA-encrypted (PKCS#1 v1.5) with the public key of `arch-forge.rsa-private-key`. The prod profile rejects a password it cannot decrypt (code `10106`, "密码解密失败"); other profiles fall back to the password as sent. **The stock admin UI sends the password unencrypted today**, so a prod deployment needs a login client that encrypts it. The decrypted password is checked against the BCrypt hash.
+- The login page encrypts the password with RSA-OAEP / SHA-256 for the server's public key (`getConfig` → `rsaPublicKey`); the server decrypts it with `arch-forge.rsa-private-key` and checks it against the BCrypt hash. See [Authentication](./authentication.md#password-encryption).
 - Create and reset-password send the new password in the request body (use HTTPS); the server stores only the BCrypt
   hash.
 

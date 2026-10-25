@@ -14,6 +14,8 @@
 - **告警**：按应用并带流量门槛的错误率、整堆内存、两级磁盘、数据库连接池耗尽；Alertmanager 投递到 `ALERT_WEBHOOK_URL`；prod/staging 链路采样 10%。
 - **CLI**：`init` 不加 `--write` 时是纯演练，也不再生成没人读取的 `AES_KEY`。
 - **复审修复**：prod/staging 部署脚本从正确的目录导入种子数据；`docker-compose.prod.yml` 补齐管理端必需的变量；REFERENCE 字段只能关联本表或已登记的元表格；数据范围失败关闭；生成的控制器校验权限；告警新增 `ApplicationMissing`；带点的页面路径也有 CSP；元表格编辑页显示加载到的定义。
+- **prod 管理端登录**：服务端下发 RSA 公钥（`getConfig` → `rsaPublicKey`），登录页用 RSA-OAEP / SHA-256（WebCrypto）加密——此前任何客户端都登不进 prod 部署。解不开的密码按密码错误处理。
+- **审计 IP**：每个请求只按可信代理解析一次；请求日志、操作日志、登录日志不再采信任何人发来的 `X-Forwarded-For`。清空审计日志需要 `remove` 权限。
 - **请求日志**：脱敏改为线性扫描——在记录载荷的 profile（dev/test）里，超长值（base64 验证码图片、大量转义字符的请求体）会撑爆栈，让 `GET /admin/auth/captchaImage` 返回 500；每个请求只记录一次。
 - **元表格取值**：JSON/GEO 列接受对象和数组；不在字典里的 ENUM 值——或字典根本不存在——都会被拒绝；唯一字段上的重复值返回 `10408` 而不是 500。
 - **CLI**：`meta check/export/import` 不再启动任务调度器（`arch-forge.scheduler.enabled=false`）。

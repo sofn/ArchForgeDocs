@@ -49,7 +49,7 @@ openssl pkcs8 -topk8 -inform PEM -outform DER -in private.pem -out private.der -
 base64 private.der
 ```
 
-Set the Base64-encoded private key in `arch-forge.rsa-private-key` (`ARCH_FORGE_RSA_PRIVATE_KEY`). Login clients encrypt the password with the matching public key — prod rejects passwords it cannot decrypt, and the stock admin UI does not encrypt yet (see [Authentication](../modules/authentication.md#password-encryption)).
+Set the Base64-encoded private key in `arch-forge.rsa-private-key` (`ARCH_FORGE_RSA_PRIVATE_KEY`). The server derives the public key and hands it to the admin login page through `GET /admin/auth/getConfig`; the page encrypts the password with RSA-OAEP / SHA-256. That needs a secure context — serve prod over HTTPS (see [Authentication](../modules/authentication.md#password-encryption)).
 
 ## Production Configuration
 
