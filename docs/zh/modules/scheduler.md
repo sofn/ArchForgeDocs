@@ -96,8 +96,9 @@ db-scheduler 自身的单表（由迁移 V23 创建）：每个任务实例一�
 
 ## 安全说明
 
-- 所有管理接口要求 `ADMIN` 角色及 `system:scheduler-job:*` 权限（以前校验的 `monitor:job:*` 从来没有菜单授予过）。
-- 反射调用仅限名单内 Bean 的公有声明方法——通过 `arch-forge.scheduler.allowed-job-beans` 配置。
+- 管理接口由各方法的 `system:scheduler-job:*` `@SaCheckPermission` 决定（已移除类级超管角色拦截）。
+- 反射调用仅限名单内 Bean 的公有声明方法——通过 `arch-forge.scheduler.allowed-job-beans` 配置。**名单为空时失败关闭（拒绝所有 Bean）**，且 `ReflectionJobHandler` 执行前会再次校验名单。`DemoSchedulerJobBean` 仅在 `dev` / `test` profile 注册。
+- 遗留 Java 序列化 `task_data` 兜底反序列化器（`PinnedLoaderJavaDeserializer`）启用了 `ObjectInputFilter` 与严格类白名单，仅允许 `JobInvocationData` 及 db-scheduler `Schedule` 相关类型。
 - `arch-forge.scheduler.enabled`（默认 `true`）：设为 `false` 时该进程不加入 db-scheduler 集群——CLI 的一次性 `meta` 进程会传这个值，避免接走到期任务；此时任务管理接口会拒绝操作。
 
 ## 相关页面

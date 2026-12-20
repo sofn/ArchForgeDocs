@@ -7,18 +7,18 @@ ArchForge 采用现代技术，每项选择都有清晰的考量。
 | 技术 | 版本 | 选型理由 |
 |-----------|---------|-----|
 | JDK | 25 (Azul Zulu) | ScopedValue、结构化并发、模式匹配、Stream Gatherers、虚拟线程 |
-| Spring Boot | 4.1.0 | Spring Framework 7、Jakarta EE、Observation API、ProblemDetail (RFC 9457) |
-| Gradle | 9.5.1 | 配置缓存、Kotlin DSL、java-platform 实现 BOM |
+| Spring Boot | 4.2.0 | Spring Framework 7、Jakarta EE、Observation API、ProblemDetail (RFC 9457) |
+| Gradle | 9.9.3 | 配置缓存、Kotlin DSL、java-platform 实现 BOM |
 
 ## 数据库与存储
 
 | 技术 | 版本 | 选型理由 |
 |-----------|---------|-----|
 | PostgreSQL | 17 | GENERATED ALWAYS AS IDENTITY、高级 JSON 支持、行级安全 |
-| Flyway | 12.4.0 | 版本化的数据库结构迁移，PostgreSQL 方言模块 |
+| Flyway | 12.11.0 | 版本化的数据库结构迁移，PostgreSQL 方言模块 |
 | Redis | 7 | 会话缓存、限流、分布式锁 |
-| Dynamic Datasource | 4.5.0 | 主从路由、@DS 注解、JPA 组代理 |
-| AWS S3 SDK | 2.x | 文件存储抽象（开发环境配合 RustFS 使用） |
+| Dynamic Datasource | 4.5.0 | 主从路由、`@DS` 注解（单一 EntityManagerFactory 绑定路由数据源，无 `GroupDataSourceProxy`） |
+| AWS S3 SDK | 2.x | 文件存储抽象（默认本地文件；S3 / RustFS 可选启用） |
 
 ## ORM 与查询
 
@@ -34,36 +34,36 @@ ArchForge 采用现代技术，每项选择都有清晰的考量。
 
 | 技术 | 版本 | 选型理由 |
 |-----------|---------|-----|
-| Sa-Token | 1.45.0 | 双 STP 类型：`StpAdminUtil`（管理端）与 `StpWebUtil`（C 端）。不是 JWT / Spring Security |
+| Sa-Token | 1.46.0 | 双 STP 类型：`StpAdminUtil`（管理端）与 `StpWebUtil`（C 端）。不是 JWT / Spring Security |
 | SpringDoc OpenAPI | 3.0.x | 自动生成 Swagger UI、Schema 校验 |
 | Jackson | （Boot 管理） | JSON 序列化、自定义转换器、敏感数据脱敏 |
-| MapStruct | 1.6 | 编译期类型安全的 DTO 映射，零反射 |
+| MapStruct | 1.6.3 | 编译期类型安全的 DTO 映射，零反射 |
 
 ## 可观测性
 
 | 技术 | 版本 | 选型理由 |
 |-----------|---------|-----|
 | Micrometer | （Boot 管理） | 统一指标 API，Observation 整合指标+链路追踪+日志 |
-| OpenTelemetry | 1.62.0 | 分布式链路追踪、OTLP 导出 |
+| OpenTelemetry | 1.68.0 | 分布式链路追踪、OTLP 导出 |
 | Log4j2 | （Boot 管理） | 异步日志、结构化输出、Spring Profile 支持 |
-| Spring Actuator | 4.1 | 健康检查、Prometheus 指标端点 |
+| Spring Actuator | 4.2 | 健康检查、Prometheus 指标端点 |
 
 ## 代码质量
 
 | 技术 | 版本 | 选型理由 |
 |-----------|---------|-----|
 | Spotless | 8.4 | 构建时强制执行 Google Java Style (AOSP) |
-| google-java-format | 1.35 | 团队统一的代码格式 |
-| JSpecify | 1.0 | 标准空安全注解（@NullMarked、@Nullable） |
-| Lombok | 1.18.46 | 减少样板代码（@Data、@Builder、@RequiredArgsConstructor） |
+| Error Prone + NullAway | 2.53.0 / 0.14.4 | 编译期缺陷检测（`-Werror`，含 `UnusedVariable`）与 `@NullMarked` 空安全 |
+| JSpecify | 1.0.1 | 标准空安全注解（@NullMarked、@Nullable） |
+| Lombok | 1.18.48 | 减少样板代码（@Data、@Builder、@RequiredArgsConstructor） |
 
 ## 测试
 
 | 技术 | 版本 | 选型理由 |
 |-----------|---------|-----|
-| JUnit | 6.0 (Jupiter) | 现代断言、参数化测试 |
-| Spock | 2.4 (Groovy 5) | BDD 风格规范、数据驱动测试、Mock |
-| Testcontainers | 2.0 | 开发/测试环境自动配置 PostgreSQL、Redis、RustFS |
+| JUnit | 6.1.3 (Jupiter) | 现代断言、参数化测试 |
+| Spock | 2.5 (Groovy 5) | BDD 风格规范、数据驱动测试、Mock |
+| Testcontainers | 2.0.5 | 集成测试自动启动 PostgreSQL 17 与 Redis 7（RustFS 可选启用） |
 | RestClient | （Spring 内置） | 针对运行中应用的集成测试 |
 
 ## 前端
@@ -73,8 +73,8 @@ ArchForge 采用现代技术，每项选择都有清晰的考量。
 | 框架 | Vue | 3.5 | 响应式 UI 框架 |
 | 构建 | Vite | 8 | 新一代前端构建工具 |
 | 语言 | TypeScript | 6 | 类型安全的 JavaScript |
-| UI 库 | Element Plus | 2.13 | 企业级 UI 组件 |
-| 状态管理 | Pinia | 3 | Vue 3 状态管理 |
+| UI 库 | Element Plus | 2.14 | 企业级 UI 组件 |
+| 状态管理 | Pinia | 4 | Vue 3 状态管理 |
 | 路由 | Vue Router | 5 | SPA 路由 |
 | CSS | TailwindCSS | 4 | 原子化 CSS 框架 |
 | HTTP | Axios | -- | 带拦截器的 HTTP 客户端 |
@@ -86,13 +86,13 @@ ArchForge 采用现代技术，每项选择都有清晰的考量。
 
 | 类别 | 技术 | 版本 | 用途 |
 |------|------|------|------|
-| 框架 | Next.js | 16.x | React 框架，App Router |
+| 框架 | Next.js | 16.5.1 | React 框架，App Router（`src/proxy.ts` 处理多语言与 nonce CSP） |
 | UI | React | 19.x | 组件库 |
 | 语言 | TypeScript | 5.8.x | 类型安全的 JavaScript |
 | 样式 | Tailwind CSS | 4.x | 原子化 CSS |
 | 组件 | shadcn/ui + lucide-react | -- | 无头 UI 原语与图标 |
 | 国际化 | next-intl | -- | 英文 / 中文多语言 |
-| 认证 | Sa-Token（`StpWebUtil`） | 1.45.0 | C 端 Token 认证 |
+| 认证 | Sa-Token（`StpWebUtil`） | 1.46.0 | HttpOnly BFF Cookie 认证（`/api/auth/*` + `/api/proxy/*`） |
 | Markdown | react-markdown + remark-gfm + rehype-highlight | -- | 文章内容渲染 |
 | E2E 测试 | Playwright | -- | 端到端测试 |
 | 构建 | Turborepo + pnpm workspaces | -- | Monorepo 编排 |

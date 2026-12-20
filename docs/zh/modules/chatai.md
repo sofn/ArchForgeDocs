@@ -34,7 +34,10 @@ LLM_ANTHROPIC_VERSION=2023-06-01
 
 写操作需要 `@SaCheckPermission("chatai:use")`。会话按管理端用户 id（`LoginContext.getAdminUserId()`）隔离，一个用户看不到另一个用户的会话。
 
-## SSE
+## 会话存储与响应传输
+
+- **Redis 持久化存储**：会话与历史消息存放在 Redis（支持多实例与重启恢复），受限于**每用户最多 20 个会话、每会话最多 100 条消息、闲置 7 天自动过期**。
+- **响应格式**：`POST /admin/chat/sessions/{id}/messages` 以上游非流式（`stream: false`）获取完整回复后，通过 `SseEmitter` 事件封装返回（`delta` → `done`，失败时返回 `error`）：
 
 ```
 event: delta

@@ -61,7 +61,7 @@
 
 ### 按钮级权限
 
-`isButton = true` 的菜单项带一个权限字符串，如 `system:user:add`。控制器校验同一个字符串——`@SaCheckPermission(value = "system:user:add", type = StpAdminUtil.TYPE)`——这些字符串也会出现在每条路由的 `meta.auths` 里下发给前端。每个管理端接口都声明了权限，并且每个被校验的权限都必须能通过种子菜单或按钮授予（两点都有测试保证）。
+`isButton = true` 的菜单项带一个权限字符串，如 `system:user:add`。控制器直接校验 `@SaCheckPermission(value = "system:user:add", type = StpAdminUtil.TYPE)`，不再叠加类级 `@SaCheckRole("ADMIN")` 拦截，使普通角色勾选的权限与数据范围真正生效。登录时会自动过滤目录菜单的空白权限，删除角色时会同步清理 `sys_role_menu` 关联行。每个管理端接口都声明了权限，且每个被校验的权限都必须能通过种子菜单或按钮授予（两点均有测试保证）。
 
 前端用 `hasPerms()` / `v-perms` 隐藏用户无权执行的操作：
 

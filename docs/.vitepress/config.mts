@@ -146,12 +146,11 @@ const repoLinks = [
   { text: 'Admin (ArchForgeAdmin)', link: 'https://github.com/sofn/ArchForgeAdmin' },
   { text: 'Docs (ArchForgeDocs)', link: 'https://github.com/sofn/ArchForgeDocs' },
   { text: 'Web (ArchForgeWeb)', link: 'https://github.com/sofn/ArchForgeWeb' },
-  { text: 'Spec (ArchForgeSpec)', link: 'https://github.com/sofn/ArchForgeSpec' },
 ]
 
 export default withMermaid({
   title: 'ArchForge',
-  description: 'Contract-first five-repo platform: Spring Boot 4.1 + sa-token + Vue 3 + Next.js',
+  description: 'Contract-first four-repo platform: Spring Boot 4.2 + sa-token + Vue 3 + Next.js',
   base: '/',
   lastUpdated: true,
   cleanUrls: true,

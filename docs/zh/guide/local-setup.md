@@ -67,21 +67,20 @@ echo $JAVA_HOME
 ```
 
 ::: tip
-Gradle 9.5.1 支持配置缓存。首次构建后，后续构建速度将显著提升。
+Gradle 9.9.3 支持配置缓存。首次构建后，后续构建速度将显著提升。
 :::
 
 ## 开发环境特性
 
-使用默认的 `dev` 配置时，以下功能会自动配置：
+先通过 `docker compose -f docker/docker-compose.infra.yml up -d` 启动基础设施（PostgreSQL 17 + Redis 7）。应用连接 `localhost`，不会自行拉起容器（集成测试则通过 Testcontainers 自行管理容器）：
 
 | 特性 | 行为 |
 |---------|----------|
-| 数据库 | Testcontainers PostgreSQL（通过 Docker 自动启动） |
-| Redis | Testcontainers Redis（通过 Docker 自动启动） |
-| 文件存储 | Testcontainers RustFS（S3 兼容，通过 Docker 自动启动） |
-| 表结构 | Hibernate DDL `auto=update`（自动创建表） |
-| 种子数据 | 通过 `InitDbMockServer` 自动加载 |
-| Flyway | 已禁用（开发环境不需要） |
+| 数据库 | 本地 Docker PostgreSQL 17（`docker-compose.infra.yml`） |
+| Redis | 本地 Docker Redis 7（`docker-compose.infra.yml`） |
+| 文件存储 | 默认本地文件目录（`uploads/`）；S3 / RustFS 可选启用 |
+| 表结构 | Flyway 迁移（`arch-forge.flyway.enabled: true`），Hibernate `ddl-auto: validate` |
+| 种子数据 | Flyway 迁移脚本（`__root/V1..V30+` 及各模块 `db/migration/<module>/`） |
 | 验证码 | 已禁用（登录时跳过验证码） |
 | DevTools | 热重载已启用，LiveReload 端口 35729 |
 | Swagger UI | 访问地址：`http://localhost:8080/swagger-ui/index.html` |

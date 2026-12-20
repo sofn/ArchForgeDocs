@@ -67,21 +67,20 @@ Ensure `JAVA_HOME` is set correctly. Gradle will fail with a clear error if it d
 ```
 
 ::: tip
-Gradle 9.5.1 supports configuration cache. After the first build, subsequent builds are significantly faster.
+Gradle 9.9.3 supports configuration cache. After the first build, subsequent builds are significantly faster.
 :::
 
 ## Dev Profile Features
 
-When running with the default `dev` profile, the following are automatically configured:
+Start infrastructure first via `docker compose -f docker/docker-compose.infra.yml up -d` (PostgreSQL 17 + Redis 7). The app connects to `localhost` and never starts Docker containers itself (integration tests manage their own containers via Testcontainers):
 
 | Feature | Behavior |
 |---------|----------|
-| Database | Testcontainers PostgreSQL (auto-started via Docker) |
-| Redis | Testcontainers Redis (auto-started via Docker) |
-| File Storage | Testcontainers RustFS (S3-compatible, auto-started via Docker) |
-| Schema | Hibernate DDL `auto=update` (auto-creates tables) |
-| Seed Data | Loaded automatically via `InitDbMockServer` |
-| Flyway | Disabled (not needed for dev) |
+| Database | Local Docker PostgreSQL 17 (`docker-compose.infra.yml`) |
+| Redis | Local Docker Redis 7 (`docker-compose.infra.yml`) |
+| File Storage | Local filesystem (`uploads/`) by default; S3 / RustFS opt-in |
+| Schema | Flyway migrations (`arch-forge.flyway.enabled: true`), Hibernate `ddl-auto: validate` |
+| Seed Data | Flyway migrations (`__root/V1..V30+` + per-module `db/migration/<module>/`) |
 | Captcha | Disabled (skip captcha on login) |
 | DevTools | Hot reload enabled with LiveReload on port 35729 |
 | Swagger UI | Available at `http://localhost:8080/swagger-ui/index.html` |

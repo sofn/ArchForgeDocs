@@ -22,6 +22,9 @@ ArchForge 生产环境部署的检查清单与指南。
 | 14 | 设置 `CORS_ALLOWED_ORIGINS` | **关键** | 写明具体来源，不能用 `*`——除 dev/test 外的 profile 不配置就拒绝启动 |
 | 15 | 设置 `ALERT_WEBHOOK_URL` | 高 | Alertmanager 投递告警的地址（见[可观测性](./observability.md)） |
 | 16 | 设置 `WEB_PUBLIC_URL` | 高 | C 端站点的公网地址（邮件、通知里的链接） |
+| 17 | 设置 `TRUSTED_PROXIES` | **关键** | 反向代理（如 nginx / Next.js BFF）的 IP 或 CIDR；未配置时按 IP 限流会退化为全站共用代理地址 |
+| 18 | 升级 V29 前排查 `sys_user` 重复项 | 高 | Flyway V29 对 `username` / `email` 建立唯一索引（含已软删除行），若存在重复会中止迁移并列出重复项 |
+| 19 | 容器时区（`TZ`） | 中 | 后端 Dockerfile 默认设置 `TZ=Asia/Shanghai`（可通过 compose 环境变量覆盖） |
 
 `docker-compose.prod.yml` 在 `DB_PASSWORD`、`REDIS_PASSWORD`、`ARCH_FORGE_RSA_PRIVATE_KEY`、`CORS_ALLOWED_ORIGINS`、`WEB_PUBLIC_URL` 设齐之前拒绝启动（`scripts/prod/.env.example` 列出了它们）。有一条契约测试保证 compose 文件覆盖 prod/staging profile 要求的每个变量。
 
@@ -49,7 +52,7 @@ openssl pkcs8 -topk8 -inform PEM -outform DER -in private.pem -out private.der -
 base64 private.der
 ```
 
-将 Base64 编码的私钥设置到 `arch-forge.rsa-private-key`（`ARCH_FORGE_RSA_PRIVATE_KEY`）。服务端据此推导公钥，通过 `GET /admin/auth/getConfig` 交给管理端登录页，登录页用 RSA-OAEP / SHA-256 加密密码。这需要安全上下文——prod 请用 HTTPS（见[认证鉴权](../modules/authentication.md#密码加密)）。
+将 Base64 编码的私钥设置到 `arch-forge.rsa-private-key`（`ARCH_FORGE_RSA_PRIVATE_KEY`）。服务端据此推导公钥，通过 `GET /admin/auth/getConfig` 交给管理端登录页，登录页用 RSA-OAEP / SHA-256 加密密码。`prod` 与 `staging` 均拒绝明文回退（返回 `10101`）。这需要安全上下文——`prod` 与 `staging` 请用 HTTPS（见[认证鉴权](../modules/authentication.md#密码加密)）。
 
 ## 生产环境配置
 

@@ -4,7 +4,7 @@ layout: home
 hero:
   name: ArchForge
   text: An enterprise platform built for the AI era
-  tagline: Contract-first four-repo architecture · Spring Boot 4.1 + Java 25 · Humans and AI agents share the same source of truth
+  tagline: Contract-first four-repo architecture · Spring Boot 4.2 + Java 25 · Humans and AI agents share the same source of truth
   image:
     src: /logo.svg
     alt: ArchForge
@@ -22,7 +22,7 @@ hero:
 features:
   - icon: ⚙️
     title: Modern runtime
-    details: Spring Boot 4.1 + Java 25 virtual threads. Optional Native Image (~100ms start). OpenTelemetry out of the box.
+    details: Spring Boot 4.2 + Java 25 virtual threads. Optional Native Image (~100ms start). OpenTelemetry out of the box.
   - icon: 🧩
     title: Contract-first, four repos
     details: The backend generates the OpenAPI contract and enums. Admin and Web are checked against it. Deleted paths stay deleted.

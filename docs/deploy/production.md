@@ -22,6 +22,9 @@ A checklist and guide for deploying ArchForge to a production environment.
 | 14 | Set `CORS_ALLOWED_ORIGINS` | **Critical** | Explicit origins, no `*` — every profile except dev/test refuses to start otherwise |
 | 15 | Set `ALERT_WEBHOOK_URL` | High | Where Alertmanager delivers alerts (see [Observability](./observability.md)) |
 | 16 | Set `WEB_PUBLIC_URL` | High | Public URL of the C-end site (links in mails and notifications) |
+| 17 | Set `TRUSTED_PROXIES` | **Critical** | Reverse-proxy IPs or CIDR ranges (e.g. nginx / Next.js BFF); if empty, per-IP rate limiting falls back to the proxy address |
+| 18 | Check duplicate `sys_user` rows before V29 | High | Flyway V29 enforces unique `username` and `email` (including soft-deleted rows) and stops naming any duplicates |
+| 19 | Container timezone (`TZ`) | Medium | Backend Dockerfiles default to `TZ=Asia/Shanghai` (override via compose `TZ` if needed) |
 
 `docker-compose.prod.yml` refuses to start until `DB_PASSWORD`, `REDIS_PASSWORD`, `ARCH_FORGE_RSA_PRIVATE_KEY`, `CORS_ALLOWED_ORIGINS` and `WEB_PUBLIC_URL` are set (`scripts/prod/.env.example` lists them). A contract test keeps the compose files in step with every variable the prod/staging profiles require.
 
@@ -49,7 +52,7 @@ openssl pkcs8 -topk8 -inform PEM -outform DER -in private.pem -out private.der -
 base64 private.der
 ```
 
-Set the Base64-encoded private key in `arch-forge.rsa-private-key` (`ARCH_FORGE_RSA_PRIVATE_KEY`). The server derives the public key and hands it to the admin login page through `GET /admin/auth/getConfig`; the page encrypts the password with RSA-OAEP / SHA-256. That needs a secure context — serve prod over HTTPS (see [Authentication](../modules/authentication.md#password-encryption)).
+Set the Base64-encoded private key in `arch-forge.rsa-private-key` (`ARCH_FORGE_RSA_PRIVATE_KEY`). The server derives the public key and hands it to the admin login page through `GET /admin/auth/getConfig`; the page encrypts the password with RSA-OAEP / SHA-256. Both `prod` and `staging` reject plaintext fallback (returning `10101`). That needs a secure context — serve `prod` and `staging` over HTTPS (see [Authentication](../modules/authentication.md#password-encryption)).
 
 ## Production Configuration
 

@@ -1,6 +1,27 @@
 # What's New
 
-Manual changelog for the documentation site. Data as of **2026-10**.
+Manual changelog for the documentation site. Data as of **2026-12**.
+
+## 2026-12 — Spring Boot 4.2, full-repo audit remediation, Next.js 16.5 & admin fixes
+
+- **Platform upgrades**: backend upgraded to **Spring Boot 4.2.0**, Gradle 9.9.3, Sa-Token 1.46.0, Flyway 12.11.0, OpenTelemetry 1.68.0, JUnit 6.1.3, Spock 2.5, Testcontainers 2.0.5; Boot version converged into a single `gradle.properties` entry. Error Prone 2.53.0 re-enabled `UnusedVariable` across the workspace.
+- **Auth & account hardening**:
+  - Unknown accounts answer identically to wrong passwords on both admin and web (no more HTTP 500 or account oracle); `forgot-password` no longer reveals whether an email is registered.
+  - Verification codes invalidate after 5 failed guesses, are never logged in plaintext, and all four web auth/code endpoints are rate-limited; Flyway V29 enforces unique `username` / `email` (including soft-deleted rows).
+  - Changing or resetting a password revokes all admin + web sessions and refresh tokens; web refresh tokens get an independent 30-day TTL and atomic `GETDEL` single-use rotation.
+  - `staging` now rejects plaintext admin login password fallback just like `prod`.
+- **RBAC, scheduler & security**:
+  - Removed class-level `@SaCheckRole("ADMIN")` across 20 admin controllers so method `@SaCheckPermission` and `@DataPermission` take real effect; blank directory permissions are filtered on login and deleting a role cleans `sys_role_menu`.
+  - Scheduler `allowed-job-beans` fails closed when empty and is re-checked at execution time; `DemoSchedulerJobBean` is restricted to `dev`/`test`; `PinnedLoaderJavaDeserializer` enforces an `ObjectInputFilter` + strict class allowlist.
+  - Meta-table JSON filter parameter naming uses counters (eliminating SQL injection); JSON request bodies are capped at 2 MiB (413); `TRUSTED_PROXIES` supports CIDR; `@RepeatSubmit` uses atomic `SET NX PX` with client-IP isolation; `ApiSignInterceptor` verifies HMAC before claiming nonce and binds HTTP method + target; `/admin/idempotent/token` and `/web/idempotent/token` require auth + rate limit; `XssRequestWrapper` also sanitizes `getHeaders`.
+- **ChatAI, files & ops**:
+  - ChatAI sessions moved to Redis (20 sessions/user, 100 messages/session, 7-day idle TTL); web file downloads populate optional `LoginContext` so private uploaders can download their own files; admin file delete removes DB row first and S3 bucket creation only triggers on 404; backend Dockerfiles set `TZ=Asia/Shanghai`.
+- **ArchForgeWeb (`Next.js 16.5.1`)**:
+  - Passed CSP `x-nonce` through `[locale]/layout.tsx` to `ThemeProvider` (no dark-mode flash, zero CSP errors, guarded by `csp.spec.ts`).
+  - Upgraded Next.js to `16.5.1` + Vitest `4.1.12` and pinned transitive security overrides (`cross-spawn`, `vite`, `ws`, `fast-uri`, `semver`), restoring green CI.
+  - Migrated `apps/web/middleware.ts` to `apps/web/src/proxy.ts` so `next dev` and Playwright `webServer` execute locale redirects, nonce CSP, and guards properly.
+- **ArchForgeAdmin**:
+  - Flyway V30 fixed the Server Monitor menu path (`/monitor/server/index`); admin logout now revokes the server session via `POST /admin/auth/logout`; Dashboard and User page auxiliary queries are guarded by permissions (zero 403 toasts for limited roles); template demo menus and static `chatai` are hidden by default; generated SDK types are ignored by Prettier so CI SDK sync stays clean.
 
 ## 2026-10 — security and operations hardening
 

@@ -65,9 +65,10 @@ Each role is granted a set of menus. At login the backend loads the role's menus
 ### Button-Level Permissions
 
 A menu entry with `isButton = true` carries a permission string such as `system:user:add`. Controllers check the same
-string — `@SaCheckPermission(value = "system:user:add", type = StpAdminUtil.TYPE)` — and the strings also reach the
-frontend in each route's `meta.auths`. Every admin handler declares a permission, and every checked permission must be
-grantable through a seeded menu or button (both enforced by tests).
+string — `@SaCheckPermission(value = "system:user:add", type = StpAdminUtil.TYPE)` — with no class-level `@SaCheckRole("ADMIN")`
+override, so every non-admin role's granted permissions and data scope take real effect. Blank/null directory permissions
+are filtered out on login, and deleting a role removes its `sys_role_menu` rows. Every admin handler declares a permission,
+and every checked permission must be grantable through a seeded menu or button (both enforced by tests).
 
 On the frontend, `hasPerms()` / `v-perms` hide what the user cannot do:
 

@@ -1,6 +1,6 @@
 # What is ArchForge?
 
-ArchForge is a **contract-first** enterprise platform split across **four sibling Git repositories**: a Spring Boot 4.1 backend that also owns the API contract and the AI context agents read first, a Vue 3 admin UI, a Next.js C-end, and this VitePress site.
+ArchForge is a **contract-first** enterprise platform split across **four sibling Git repositories**: a Spring Boot 4.2 backend that also owns the API contract and the AI context agents read first, a Vue 3 admin UI, a Next.js C-end, and this VitePress site.
 
 It is not “another RuoYi with a newer JDK”. The product bet is **shared constitution + dual servers + AI-native docs**.
 
@@ -17,12 +17,12 @@ Version numbers move. yudao (RuoYi-Vue-Pro) already ships Spring Boot 4.1 + JDK 
 
 ### Core Highlights
 
-- **Spring Boot 4.1.0 + Java 25** — virtual threads; optional Liberica NIK Native Image (~100ms start)
-- **Sa-Token 1.45.0** — `StpAdminUtil` (`:8080`) and `StpWebUtil` (`:8081`); not Spring Security JWT
+- **Spring Boot 4.2.0 + Java 25** — virtual threads; optional Liberica NIK Native Image (~100ms start)
+- **Sa-Token 1.46.0** — `StpAdminUtil` (`:8080`) and `StpWebUtil` (`:8081`); not Spring Security JWT
 - **Vue 3 + Vite 8** admin on `:8848` → `:8080`
-- **Next.js C-end** on `:3000` → `:8081`
+- **Next.js 16.5 C-end** on `:3000` → `:8081`
 - **Developer CLI** — `./archforge` from the backend root
-- **Flyway 12.4.0**, dynamic datasource, OpenTelemetry **1.62.0**
+- **Flyway 12.11.0**, dynamic datasource, OpenTelemetry **1.68.0**
 - **Spring Modulith 2.1.0** — module boundaries and documentation tests
 
 ## Four sibling repositories
@@ -72,7 +72,7 @@ Comparison data dated **2026-04**. Competitor versions change; check their chang
 | Errors | Dual envelope (admin wrap vs ProblemDetail) | One `{code,msg,data}` everywhere |
 | Domain | DDD modules + Modulith 2.1.0 | Layered packages + MyBatis XML |
 | Agents | AGENTS.md, skills, CLI MCP | Optional README |
-| Runtime | Spring Boot 4.1 + JDK 25 (same class as yudao `master-jdk25`) | Mix of Boot 2/3/4 depending on branch |
+| Runtime | Spring Boot 4.2 + JDK 25 | Mix of Boot 2/3/4 depending on branch |
 
 ## Who is it for?
 

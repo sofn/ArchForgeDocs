@@ -13,15 +13,15 @@ With these two BOMs (Bill of Materials), submodules declare dependencies without
 
 ### Spring Boot BOM
 
-The root `build.gradle.kts` imports the Spring Boot BOM so that all Spring-managed library versions are resolved automatically:
+The root `build.gradle.kts` reads `springBootVersion` from `gradle.properties` (single source of truth, currently `4.2.0`) and imports the Spring Boot BOM so that all Spring-managed library versions are resolved automatically:
 
 ```kotlin
 dependencies {
-    // Spring Boot BOM for dependency version management
-    add("implementation", platform("org.springframework.boot:spring-boot-dependencies:4.1.0"))
+    // Spring Boot BOM (version defined once in gradle.properties)
+    add("implementation", platform("org.springframework.boot:spring-boot-dependencies:$springBootVersion"))
 
     // JUnit BOM
-    add("testImplementation", platform("org.junit:junit-bom:6.0.3"))
+    add("testImplementation", platform("org.junit:junit-bom:6.1.3"))
 }
 ```
 
@@ -37,14 +37,14 @@ plugins {
 dependencies {
     constraints {
         api("com.baomidou:dynamic-datasource-spring-boot4-starter:4.5.0")
-        api("cn.dev33:sa-token-spring-boot3-starter:1.45.0")
-        api("org.flywaydb:flyway-core:12.4.0")
+        api("cn.dev33:sa-token-spring-boot4-starter:1.46.0")
+        api("org.flywaydb:flyway-core:12.11.0")
         api("com.google.guava:guava:33.6.0-jre")
         api("commons-io:commons-io:2.19.0")
         api("org.apache.commons:commons-lang3:3.20.0")
-        api("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.11")
+        api("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.x")
         api("org.mapstruct:mapstruct:1.6.3")
-        api("org.testcontainers:testcontainers:2.0.4")
+        api("org.testcontainers:testcontainers:2.0.5")
         // ... all versions in one place
     }
 }
@@ -61,7 +61,7 @@ subprojects {
 
         dependencies {
             // Spring Boot BOM
-            add("implementation", platform("org.springframework.boot:spring-boot-dependencies:4.1.0"))
+            add("implementation", platform("org.springframework.boot:spring-boot-dependencies:$springBootVersion"))
 
             // Custom BOM
             add("implementation", platform(project(":archforge-dependencies")))

@@ -13,15 +13,15 @@ ArchForge 使用两种机制管理依赖版本，实现了类似 Maven `dependen
 
 ### Spring Boot BOM
 
-根目录的 `build.gradle.kts` 导入了 Spring Boot BOM，使所有 Spring 管理的库版本自动解析：
+根目录的 `build.gradle.kts` 从 `gradle.properties` 单一来源读取 `springBootVersion`（当前为 `4.2.0`）并导入 Spring Boot BOM，使所有 Spring 管理的库版本自动解析：
 
 ```kotlin
 dependencies {
-    // Spring Boot BOM for dependency version management
-    add("implementation", platform("org.springframework.boot:spring-boot-dependencies:4.1.0"))
+    // Spring Boot BOM（版本号统一在 gradle.properties 中定义）
+    add("implementation", platform("org.springframework.boot:spring-boot-dependencies:$springBootVersion"))
 
     // JUnit BOM
-    add("testImplementation", platform("org.junit:junit-bom:6.0.3"))
+    add("testImplementation", platform("org.junit:junit-bom:6.1.3"))
 }
 ```
 
@@ -37,14 +37,14 @@ plugins {
 dependencies {
     constraints {
         api("com.baomidou:dynamic-datasource-spring-boot4-starter:4.5.0")
-        api("cn.dev33:sa-token-spring-boot3-starter:1.45.0")
-        api("org.flywaydb:flyway-core:12.4.0")
+        api("cn.dev33:sa-token-spring-boot4-starter:1.46.0")
+        api("org.flywaydb:flyway-core:12.11.0")
         api("com.google.guava:guava:33.6.0-jre")
         api("commons-io:commons-io:2.19.0")
         api("org.apache.commons:commons-lang3:3.20.0")
-        api("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.11")
+        api("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.x")
         api("org.mapstruct:mapstruct:1.6.3")
-        api("org.testcontainers:testcontainers:2.0.4")
+        api("org.testcontainers:testcontainers:2.0.5")
         // ... all versions in one place
     }
 }
@@ -61,7 +61,7 @@ subprojects {
 
         dependencies {
             // Spring Boot BOM
-            add("implementation", platform("org.springframework.boot:spring-boot-dependencies:4.1.0"))
+            add("implementation", platform("org.springframework.boot:spring-boot-dependencies:$springBootVersion"))
 
             // Custom BOM
             add("implementation", platform(project(":archforge-dependencies")))

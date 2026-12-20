@@ -6,13 +6,13 @@ ArchForgeWeb is the consumer-facing Next.js client for ArchForge. It talks only 
 
 | Category | Technology | Version | Purpose |
 |----------|------------|---------|---------|
-| Framework | Next.js | 16.2.12 | React framework with App Router |
+| Framework | Next.js | 16.5.1 | React framework with App Router |
 | UI | React | 19.2.8 | Component library |
 | Language | TypeScript | 5.8.3 | Type-safe JavaScript |
 | Styling | Tailwind CSS | 4.3.3 | Utility-first CSS |
 | Components | shadcn/ui + lucide-react | — | Headless UI primitives and icons |
-| i18n | next-intl | 4.13.4 | English / Chinese localization |
-| Auth | Sa-Token (server-web) | — | Token-based C-end authentication |
+| i18n | next-intl | 4.13.4 | English / Chinese localization (`/en`, `/zh`) |
+| Auth | Sa-Token (`StpWebUtil`) | 1.46.0 | HttpOnly BFF cookie auth (`/api/auth/*` + `/api/proxy/*`) |
 | Markdown | react-markdown + remark-gfm + rehype-highlight | — | Article content rendering |
 | E2E Tests | Playwright | 1.61.1 | End-to-end testing |
 | Build | Turborepo + pnpm workspaces | — | Monorepo orchestration |
@@ -22,64 +22,50 @@ ArchForgeWeb is the consumer-facing Next.js client for ArchForge. It talks only 
 ```
 apps/web/
 ├── src/
-│   ├── app/                    # Next.js App Router pages
-│   │   ├── page.tsx            # Dashboard / home
-│   │   ├── articles/           # Article list and detail
-│   │   ├── articles/me/        # My articles
-│   │   ├── write/              # Create article
-│   │   ├── login/              # Login page
-│   │   ├── profile/            # User profile
-│   │   ├── change-password/    # Change password
-│   │   └── notifications/      # Notifications
-│   ├── components/             # React components
-│   │   ├── Header.tsx          # Top navigation (desktop)
-│   │   ├── BottomNav.tsx       # Bottom navigation (mobile)
-│   │   ├── ArticleCard.tsx     # Article list card
-│   │   ├── LocaleSwitcher.tsx  # Language switcher
-│   │   ├── Markdown.tsx        # Markdown renderer
-│   │   └── providers/
-│   │       └── AuthProvider.tsx # Auth context provider
-│   ├── components/ui/          # shadcn/ui primitives
-│   └── lib/                    # API client and utilities
-│       ├── api.ts              # server-web API calls
-│       └── utils.ts            # cn() and helpers
+│   ├── proxy.ts                # Locale prefix + nonce CSP + AI training bot fence + auth guard
+│   ├── app/
+│   │   ├── [locale]/           # Locale-prefixed routes (/en, /zh)
+│   │   │   ├── (marketing)/    # Public pages: home, articles, article detail
+│   │   │   ├── (auth)/         # Login, register, forgot-password
+│   │   │   └── (user)/         # Authenticated pages: articles/me, write, profile, change-password, notifications
+│   │   ├── api/                # BFF routes: auth/login|register|logout, proxy/[...path], og, revalidate
+│   │   └── rss.xml/ sitemap.ts robots.ts
+│   ├── components/             # ui/, shared/, layout/, providers/, theme/, boundaries/
+│   ├── i18n/                   # next-intl navigation / routing / request
+│   ├── lib/                    # http/ (client, server, auth-cookies, rate-limit), api/, query/, bots.ts
+│   └── types/                  # GENERATED schema.d.ts + enums.generated.ts
 ├── messages/
 │   ├── en.json                 # English translations
 │   └── zh.json                 # Chinese translations
-├── i18n/
-│   ├── request.ts              # next-intl request config
-│   └── routing.ts              # next-intl routing config
-├── middleware.ts               # next-intl middleware
-├── e2e/                        # Playwright E2E tests
+├── e2e/                        # Playwright E2E tests (home, articles, auth, locale, csp)
 ├── next.config.ts
 └── package.json
 ```
 
 ## Features
 
-### Authentication
+### Authentication & CSP Security
 
-- Login with the same admin/dev credentials (`admin / admin123` in dev).
-- Sa-Token session stored in `localStorage` (`token`, `tokenName`) for C-end APIs.
-- Auth provider guards protected routes (`/articles/me`, `/write`, `/profile`, `/notifications`, `/change-password`).
-- Unauthenticated visits to protected pages are redirected to `/login`.
+- **HttpOnly BFF cookies**: BFF routes (`/api/auth/login`, `/api/auth/register`, `/api/auth/logout`) exchange backend tokens for `HttpOnly; Secure; SameSite=Lax` cookies. Auth tokens are never written to `localStorage` or JS-readable cookies (`hasSession` is the only readable signal).
+- **Same-origin API proxy**: browser calls go through `/api/proxy/[...path]`, which injects `Authorization` from HttpOnly cookies, performs single-flight token refresh (atomic `GETDEL`, 30-day refresh TTL), rate-limits per IP, and blocks direct proxying of auth endpoints.
+- **Nonce CSP**: `src/proxy.ts` generates a per-request nonce (`x-nonce` header → `[locale]/layout.tsx` → `ThemeProvider nonce`) with `script-src 'self' 'nonce-…' 'strict-dynamic'` and `connect-src 'self'` (no `unsafe-inline` / `unsafe-eval` in production).
+- **Route guards**: `src/proxy.ts` redirects unauthenticated requests on protected pages (`/{locale}/articles/me`, `/write`, `/profile`, `/notifications`, `/change-password`) to `/{locale}/login`; the `(user)` layout validates session freshness against `server-web`.
+- **Password change / reset**: revokes all active sessions and refresh tokens for that user across both realms.
 
 ### Internationalization
 
-- Default locale: **English (`en`)**.
-- Supported locales: `en`, `zh`.
+- Default locale: **English (`en`)**; supported locales: `en`, `zh`.
+- Locale-prefixed URLs (`/en/...`, `/zh/...`); `GET /` redirects to `/en` via `src/proxy.ts`.
 - Translations live in `apps/web/messages/`.
-- `next-intl` is configured with `localePrefix: 'never'`, so URLs stay the same across languages.
-- The language button in the header sets a `NEXT_LOCALE` cookie and refreshes the page.
 
 ### Dashboard
 
-The home page (`/`) shows:
+The home page (`/en` or `/zh`) shows:
 
 - Time-based greeting (`Good morning/afternoon/evening`).
-- Operation metrics: user total, online now, today login, today operation.
+- Operation metrics: user total, online now (cached), today login, today operation.
 - Quick links: articles, write, profile, notifications.
-- Latest notices and operation logs.
+- Latest notices and the signed-in user's own operation logs (never back-office admin logs).
 
 ### Articles
 
@@ -154,8 +140,9 @@ The `e2e/` directory covers the core user paths:
 - `locale.spec.ts` — switching between English and Chinese.
 - `articles.spec.ts` — article list and detail pages.
 - `auth.spec.ts` — login, access protected page, logout.
+- `csp.spec.ts` — verifies every production inline script carries the CSP nonce and zero CSP violations occur.
 
-Playwright config starts `pnpm dev` automatically via `webServer` and targets Chromium.
+Playwright config starts `pnpm dev` automatically via `webServer` and targets Chromium (`csp.spec.ts` is intended for production builds via `pnpm build && pnpm start`).
 
 ## Quick Start
 
@@ -191,7 +178,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 - C-end and admin are **two sa-token login types** (`StpWebUtil` vs `StpAdminUtil`), not JWT vs sa-token.
 - Article detail pages are server-rendered with `next-intl` and `react-markdown`.
-- Auth cookies (`token`, `tokenName`, `refreshToken`) are mirrored in `localStorage`. Errors from `server-web` are RFC 9457 ProblemDetail.
+- Auth cookies (`token`, `tokenName`, `refreshToken`) are `HttpOnly` and managed exclusively by the Next.js BFF routes — never mirrored in `localStorage`. Errors from `server-web` are RFC 9457 ProblemDetail.
 
 ## Related Pages
 

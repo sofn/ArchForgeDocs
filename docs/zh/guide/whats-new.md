@@ -1,6 +1,27 @@
 # 更新说明
 
-文档站手工变更记录。数据截止 **2026-10**。
+文档站手工变更记录。数据截止 **2026-12**。
+
+## 2026-12 — Spring Boot 4.2、全仓审计清零、Next.js 16.5 与管理端修复
+
+- **底座升级**：后端升级至 **Spring Boot 4.2.0**、Gradle 9.9.3、Sa-Token 1.46.0、Flyway 12.11.0、OpenTelemetry 1.68.0、JUnit 6.1.3、Spock 2.5、Testcontainers 2.0.5；Spring Boot 版本号收敛至 `gradle.properties` 单一来源；Error Prone 2.53.0 重新开启 `UnusedVariable`。
+- **认证与账号加固**：
+  - 管理端与 C 端对不存在的账号返回与密码错误一致的响应（不再报 500 或泄露账号存在性）；找回密码不再泄露邮箱是否已注册。
+  - 验证码连续猜错 5 次自动作废且日志不再打印明文验证码，四个 C 端认证/发码接口全部加上按 IP 限流；Flyway V29 为 `username` / `email` 建立唯一索引（含已软删除行）。
+  - 修改或重置密码同步吊销该用户在管理端与 C 端的全部会话与 refresh token；C 端 refresh token 使用独立 30 天有效期与原子 `GETDEL` 一次性轮换。
+  - `staging` 与 `prod` 一并拒绝管理端登录明文密码回退。
+- **权限、调度与安全**：
+  - 移除 20 个管理端控制器的类级 `@SaCheckRole("ADMIN")`，改由各方法 `@SaCheckPermission` 与 `@DataPermission` 真正生效；登录过滤目录空白权限；删除角色同步清理 `sys_role_menu`。
+  - 定时任务 `allowed-job-beans` 为空时失败关闭并在执行前复核；`DemoSchedulerJobBean` 限定 `dev` / `test` profile；`PinnedLoaderJavaDeserializer` 增加 `ObjectInputFilter` 与严格类白名单。
+  - 元表格 JSON 过滤参数名改用计数器（消除 SQL 注入）；JSON 请求体限制 2 MiB（超限 413）；`TRUSTED_PROXIES` 支持 CIDR；`@RepeatSubmit` 改为单条原子 `SET NX PX` 并按客户端 IP 隔离匿名请求；`ApiSignInterceptor` 先验签再占位 nonce 并绑定 HTTP 方法与目标路径；`/admin/idempotent/token` 与 `/web/idempotent/token` 要求登录并限流；`XssRequestWrapper` 补齐 `getHeaders` 转义。
+- **ChatAI、文件与运维**：
+  - ChatAI 会话迁入 Redis（每用户 20 会话、每会话 100 消息、闲置 7 天过期）；C 端文件下载公开路径可选填充 `LoginContext` 使私有文件上传者可正常下载；后台删文件改为先删 DB 再删存储，S3 建桶仅响应 404；后端 Dockerfile 默认设置 `TZ=Asia/Shanghai`。
+- **ArchForgeWeb（`Next.js 16.5.1`）**：
+  - `[locale]/layout.tsx` 将 CSP `x-nonce` 透传给 `ThemeProvider`，彻底修复深色模式首屏闪白与控制台 CSP 拦截（新增 `csp.spec.ts` 回归守护）。
+  - 升级 Next.js 至 `16.5.1`、Vitest 至 `4.1.12`，补齐 `cross-spawn`/`vite`/`ws`/`fast-uri`/`semver` 安全钉选，恢复主干 CI 绿色。
+  - 将 `apps/web/middleware.ts` 迁至 `apps/web/src/proxy.ts`，修复 `next dev` 与 Playwright `webServer` 忽略中间件的问题。
+- **ArchForgeAdmin**：
+  - Flyway V30 修正服务监控菜单路径（`/monitor/server/index`）消除白屏；退出登录调 `POST /admin/auth/logout` 吊销服务端会话；首页仪表盘与用户管理页辅助查询按权限守卫（无权限角色 0 个 403 弹窗）；默认隐藏模板演示菜单与静态 `chatai`；`.prettierignore` 忽略自动生成的 SDK 类型文件，消除 CI SDK 同步格式漂移。
 
 ## 2026-10 — 安全与运维加固
 

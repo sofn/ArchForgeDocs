@@ -34,7 +34,10 @@ Any gateway that implements `/v1/chat/completions` (OpenAI) or `/v1/messages` (A
 
 Write methods require `@SaCheckPermission("chatai:use")`. Sessions are keyed by admin user id (`LoginContext.getAdminUserId()`), so one user cannot list another user's chats.
 
-## SSE
+## Sessions & Transport
+
+- **Redis-backed storage**: sessions and histories live in Redis (surviving restarts and shared across replicas), bounded to **20 sessions per user**, **100 messages per session**, and a **7-day idle TTL**.
+- **Response transport**: `POST /admin/chat/sessions/{id}/messages` calls the upstream model non-streaming (`stream: false`) and emits the completed reply over an `SseEmitter` envelope (`delta` → `done`, or `error` on failure):
 
 ```
 event: delta

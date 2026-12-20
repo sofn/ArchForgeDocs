@@ -1,6 +1,6 @@
 # 什么是 ArchForge？
 
-ArchForge 是一套 **契约先行** 的企业级平台，拆成 **四个并列 Git 仓库**：Spring Boot 4.1 后端（同时拥有 API 契约和 AI Agent 最先读的上下文）、Vue 3 管理端、Next.js C 端、本 VitePress 站点。
+ArchForge 是一套 **契约先行** 的企业级平台，拆成 **四个并列 Git 仓库**：Spring Boot 4.2 后端（同时拥有 API 契约和 AI Agent 最先读的上下文）、Vue 3 管理端、Next.js C 端、本 VitePress 站点。
 
 它不是「换了新 JDK 的 RuoYi」。产品赌注是 **共享宪法 + 双服务 + AI 原生文档**。
 
@@ -17,12 +17,12 @@ Java 管理模板仍然靠功能数量取胜。ArchForge 靠 **工作如何被�
 
 ### 核心亮点
 
-- **Spring Boot 4.1.0 + Java 25** — 虚拟线程；可选 Liberica NIK Native Image（约 100ms 启动）
-- **Sa-Token 1.45.0** — `StpAdminUtil`（`:8080`）与 `StpWebUtil`（`:8081`）；不是 Spring Security JWT
+- **Spring Boot 4.2.0 + Java 25** — 虚拟线程；可选 Liberica NIK Native Image（约 100ms 启动）
+- **Sa-Token 1.46.0** — `StpAdminUtil`（`:8080`）与 `StpWebUtil`（`:8081`）；不是 Spring Security JWT
 - **Vue 3 + Vite 8** 管理端 `:8848` → `:8080`
-- **Next.js C 端** `:3000` → `:8081`
+- **Next.js 16.5 C 端** `:3000` → `:8081`
 - **开发者 CLI** — 后端根目录 `./archforge`
-- **Flyway 12.4.0**、动态数据源、OpenTelemetry **1.62.0**
+- **Flyway 12.11.0**、动态数据源、OpenTelemetry **1.68.0**
 - **Spring Modulith 2.1.0** — 模块边界与文档测试
 
 ## 四个并列仓库
@@ -72,7 +72,7 @@ API 信封：
 | 错误 | 双信封（管理端包装 vs ProblemDetail） | 到处 `{code,msg,data}` |
 | 领域 | DDD 模块 + Modulith 2.1.0 | 分层包 + MyBatis XML |
 | Agent | AGENTS.md、skills、CLI MCP | 可选 README |
-| 运行时 | Spring Boot 4.1 + JDK 25（与芋道 `master-jdk25` 同一档） | 视分支混用 Boot 2/3/4 |
+| 运行时 | Spring Boot 4.2 + JDK 25 | 视分支混用 Boot 2/3/4 |
 
 ## 适用人群
 

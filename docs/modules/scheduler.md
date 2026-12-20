@@ -96,8 +96,9 @@ Every endpoint checks a `system:scheduler-job:*` permission: `list` (the menu it
 
 ## Security Notes
 
-- All management endpoints require the `ADMIN` role plus a `system:scheduler-job:*` permission (they used to check `monitor:job:*`, which no menu ever granted).
-- Reflective dispatch is restricted to allowlisted beans with a public declared method — configure via `arch-forge.scheduler.allowed-job-beans`.
+- Management endpoints are gated by each handler's `system:scheduler-job:*` `@SaCheckPermission` (no class-level super-admin role override).
+- Reflective dispatch is restricted to allowlisted beans with a public declared method — configure via `arch-forge.scheduler.allowed-job-beans`. **An empty allowlist fails closed (allows no bean)** and `ReflectionJobHandler` re-checks the allowlist at execution time. `DemoSchedulerJobBean` is restricted to `dev` and `test` profiles.
+- Legacy Java-serialized `task_data` fallback (`PinnedLoaderJavaDeserializer`) enforces an `ObjectInputFilter` and a strict class allowlist covering only `JobInvocationData` and its db-scheduler `Schedule` graph.
 - `arch-forge.scheduler.enabled` (default `true`): `false` keeps a process out of the db-scheduler cluster — the CLI's one-shot `meta` processes pass it so they never pick up due jobs; job management APIs then refuse.
 
 ## Related Pages

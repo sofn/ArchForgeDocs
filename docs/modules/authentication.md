@@ -1,6 +1,6 @@
 # Authentication (Sa-Token)
 
-ArchForge authenticates with **Sa-Token 1.45.0**, not JWT and not Spring Security.
+ArchForge authenticates with **Sa-Token 1.46.0**, not JWT and not Spring Security.
 
 Two independent login types share Redis-backed sessions:
 
@@ -45,11 +45,11 @@ Sa-Token issues a **UUID** access token (`token-style: uuid`). It is **not** a s
 - Sent as `Authorization: Bearer <token>`
 - Default TTL: 7 days (`sa-token.timeout: 604800`)
 
-### Refresh Token (admin)
+### Refresh Token & Logout
 
-- Endpoint: `POST /admin/auth/refresh-token`
-- Random UUID stored in Redis, mapped to user id
-- Returns a new Sa-Token access token plus a new refresh token
+- Admin refresh: `POST /admin/auth/refresh-token`; admin logout: `POST /admin/auth/logout` (called by `ArchForgeAdmin` on sign-out to revoke both the Sa-Token session and the refresh token).
+- Web refresh: `POST /web/refresh-token` uses an independent TTL (`arch-forge.token.refresh-timeout`, default 30 days) and atomic `GETDEL` single-use rotation.
+- Changing or resetting a password revokes all active sessions and refresh tokens for that user across both admin and web realms (`UserSessionRevoker`).
 
 ### Configuration
 
@@ -92,7 +92,7 @@ SystemLoginUser loginUser = LoginContext.getAdminUser();
 
 Two layers still apply:
 
-1. **RSA** — transport encryption of the login password: **RSA-OAEP / SHA-256**. The admin login page fetches `rsaPublicKey` from `GET /admin/auth/getConfig` (derived from `arch-forge.rsa-private-key`) and encrypts with the browser's WebCrypto — no library. In prod a password the server cannot decrypt is answered like a wrong password (`10101`) and counts towards the lockout; other profiles fall back to the password as sent. Without a secure context (plain HTTP on a non-localhost host) the browser has no WebCrypto and sends the password as typed — serve prod over HTTPS.
+1. **RSA** — transport encryption of the login password: **RSA-OAEP / SHA-256**. The admin login page fetches `rsaPublicKey` from `GET /admin/auth/getConfig` (derived from `arch-forge.rsa-private-key`) and encrypts with the browser's WebCrypto — no library. In `prod` and `staging` a password the server cannot decrypt is answered like a wrong password (`10101`) and counts towards the lockout; `dev` and `test` fall back to the password as sent. Without a secure context (plain HTTP on a non-localhost host) the browser has no WebCrypto and sends the password as typed — serve `prod` and `staging` over HTTPS.
 2. **BCrypt** — stored hash in the database
 
 ## Public Endpoints (admin)
@@ -140,17 +140,17 @@ C-end (`archforge-server-web`) errors use RFC 9457 `ProblemDetail` instead of th
 
 ## API Request Signing
 
-For sensitive endpoints or third-party integrations, use `@ApiSign`. The interceptor validates:
+For sensitive endpoints or third-party integrations, use `@ApiSign`. The interceptor verifies the HMAC signature **before** recording the nonce in Redis (so forged requests cannot exhaust nonces or pollute Redis) and binds the HTTP method and request target (`uri` + optional `?query`):
 
 | Header | Description |
 |--------|-------------|
 | `X-App-Key` | Application identifier |
 | `X-Timestamp` | Request timestamp in milliseconds |
-| `X-Nonce` | One-time random string (replay protection) |
+| `X-Nonce` | One-time random string (replay protection, scoped per `appKey`) |
 | `X-Sign` | HMAC-SHA256 signature in lowercase hex |
 
 ```
-HMAC-SHA256(appSecret, appKey + timestamp + nonce + body)
+HMAC-SHA256(appSecret, METHOD + "\n" + target + "\n" + appKey + "\n" + timestamp + "\n" + nonce + "\n" + body)
 ```
 
 ```yaml
@@ -164,13 +164,15 @@ arch-forge:
         test-app: test-secret
 ```
 
-## Idempotent Token
+## Idempotent Token & Repeat-Submit Guard
 
-`@Idempotent` prevents duplicate submissions:
+`@Idempotent` prevents duplicate submissions (resolving caller identity across admin user, web user, or resolved client IP via `ScopedValueContext.getClientIp()`):
 
-- **PARAM**: Redis SETNX lock keyed by method signature + parameter hash
-- **TOKEN**: client fetches `GET /idempotent/token` and sends `X-Idempotent-Token`
+- **PARAM**: Redis SETNX lock keyed by method signature + caller identity + parameter hash
+- **TOKEN**: authenticated client fetches `GET /admin/idempotent/token` (or `GET /web/idempotent/token`, rate-limited to 30/min/user) and sends `X-Idempotent-Token`
 - **HEADER**: lock based on a specified request header
+
+`@RepeatSubmit` uses a single atomic Redis `SET NX PX` keyed by URI + caller identity (token hash or resolved client IP) + SHA-256 of the request body/params.
 
 ## Related Pages
 
