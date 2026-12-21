@@ -79,24 +79,29 @@ ArchForge 提供**低代码元表格**能力，管理员可在后台界面定义
 
 ### 代码生成
 
-每个元表格可一键生成完整模块脚手架，使用 FreeMarker 模板：
+纯 CRUD 不需要写代码——元表格运行时直接按定义提供服务。需要业务行为时，生成器按 ADR-0016 的模块形状产出确定性骨架：
+自包含的 `archforge-module-<table-code>`，包含 `api.{domain,dto,errors}` 与 `internal.{dao,service,web}`、
+各级 package-info、Flyway 迁移、菜单种子、错误码、请求/响应类型、Controller、模块自带的
+`ModuleArchitectureTest` 以及模块的 `AGENTS.md`：
 
-**后端（默认 `example/<tableCode>`）**
+**后端（默认 `archforge-module-<table-code>`）**
 
 - `build.gradle.kts`
-- `domain/{Entity}.java`
-- `dao/{Entity}Dao.java`
-- `dto/{Entity}CreateRequest.java`
-- `dto/{Entity}UpdateRequest.java`
-- `dto/{Entity}ListRequest.java`
-- `dto/{Entity}Response.java`
-- `dto/{Entity}PageResult.java`
-- `service/{Entity}Service.java`
-- `rest/{Entity}Controller.java`
-- 错误码 / 异常 / 项目模块类
-- 集成测试骨架
+- `AGENTS.md`
+- `api/domain/{Entity}.java`
+- `api/dto/{Entity}CreateRequest.java`
+- `api/dto/{Entity}UpdateRequest.java`
+- `api/dto/{Entity}ListRequest.java`
+- `api/dto/{Entity}Response.java`
+- `api/dto/{Entity}PageResult.java`
+- `api/errors/{Entity}ErrorCode.java`、`{Entity}Exception.java`、`{Entity}ProjectModule.java`
+- `internal/dao/{Entity}Repository.java`
+- `internal/service/{Entity}Service.java`
+- `internal/web/{Entity}Controller.java`
+- `src/main/resources/db/migration/<table-code>/V1__<table_code>_table.sql`、`V2__<table_code>_menus.sql`
+- `src/test/java/.../ModuleArchitectureTest.java`、`{Entity}IntegrationTest.java`
 
-**前端（默认 `src/views/<tableCode>`）**
+**前端（仅在指定 `--frontend-dir` 或 HTTP 请求传入前端目录时生成）**
 
 - `src/api/<tableCode>.ts`
 - `src/router/modules/<tableCode>.ts`
@@ -105,7 +110,16 @@ ArchForge 提供**低代码元表格**能力，管理员可在后台界面定义
 - `src/views/<tableCode>/index.vue`
 - `src/views/<tableCode>/form/index.vue`
 
-生成的 Controller 将列表、导出、导入委托给 `MetaTableCrudService`，复用动态表运行时。
+可以离线从定义 YAML 直接生成（不需要数据库，也不需要运行中的服务）：
+
+```bash
+./archforge meta generate --table <table_code> [--dry-run] [--refresh] [--json]
+```
+
+`--dry-run` 只打印文件计划，不写任何文件。`--refresh` 只更新自上次生成后没人改动过的文件——
+`.archforge/codegen.json` 记录忽略空白的文件指纹，被改过的文件会报告为 `SKIPPED_MODIFIED`。任何情况下都不会删除文件；
+默认 HTTP 基础路径为 `/admin/<table-code>`。生成器对参考定义的实际产出提交为 `archforge-codegen-golden`，像普通模块
+一样接受全部门禁。生成的 Controller 将列表、导出、导入委托给 `MetaTableCrudService`，复用动态表运行时。
 
 ## 数据模型
 
