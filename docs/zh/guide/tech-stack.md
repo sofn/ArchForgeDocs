@@ -86,17 +86,18 @@ ArchForge 采用现代技术，每项选择都有清晰的考量。
 
 | 类别 | 技术 | 版本 | 用途 |
 |------|------|------|------|
-| 框架 | Next.js | 16.5.1 | React 框架，App Router（`src/proxy.ts` 处理多语言与 nonce CSP） |
-| UI | React | 19.x | 组件库 |
+| 路由 | React Router | 7.18.x | 多语言路由（`/en`、`/zh`）与懒加载分包 |
+| UI | React + shadcn/ui（Radix） | 19.x | 无障碍组件原语、Lucide 图标、Sonner 通知 |
 | 语言 | TypeScript | 5.8.x | 类型安全的 JavaScript |
-| 样式 | Tailwind CSS | 4.x | 原子化 CSS |
-| 组件 | shadcn/ui + lucide-react | -- | 无头 UI 原语与图标 |
-| 国际化 | next-intl | -- | 英文 / 中文多语言 |
-| 认证 | Sa-Token（`StpWebUtil`） | 1.46.0 | HttpOnly BFF Cookie 认证（`/api/auth/*` + `/api/proxy/*`） |
-| Markdown | react-markdown + remark-gfm + rehype-highlight | -- | 文章内容渲染 |
-| E2E 测试 | Playwright | -- | 端到端测试 |
-| 构建 | Turborepo + pnpm workspaces | -- | Monorepo 编排 |
-| 开发端口 | 3000 | -- | 请求 Web API `:8081` |
+| 样式 | Tailwind CSS | 4.x | 原子化 CSS 与浅/深色设计系统 |
+| 状态管理 | Zustand | 5.x | 登录态指示（`useAuthStore`）与持久化界面偏好 |
+| 服务端数据 | TanStack Query + `openapi-fetch` | 5.x | 缓存、变更失效与契约类型 HTTP 客户端 |
+| 数据表格 | TanStack Table | 8.x | 通用 `<DataTable />`（排序、筛选、列显隐） |
+| 表单 | React Hook Form + Zod | 7.x / 4.x | 强校验表单与 Markdown 写作台 |
+| 认证与 BFF | Node 22 BFF + Sa-Token（`StpWebUtil`） | 1.46.0 | HttpOnly Cookie 认证（`/api/auth/*` + `/api/proxy/*`）与 Nonce CSP |
+| Markdown | react-markdown + remark-gfm + rehype-highlight | 10.x | 文章排版渲染与语法高亮 |
+| 构建与测试 | Vite 8 + Turborepo + Vitest + Playwright | Vite 8.x | 秒级构建、单元测试与端到端测试 |
+| 开发端口 | 3000 | -- | 通过同源 BFF 请求 Web API `:8081` |
 
 ## 部署
 

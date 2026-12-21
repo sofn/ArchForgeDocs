@@ -39,7 +39,7 @@ ArchForge is **four independent Git repositories**, cloned side by side. There a
 flowchart LR
   Backend["ArchForge<br/>admin :8080 · web :8081<br/>spec/ · .agents/"]
   Admin["ArchForgeAdmin<br/>Vue :8848"]
-  Web["ArchForgeWeb<br/>Next.js :3000"]
+  Web["ArchForgeWeb<br/>React Router :3000"]
   Docs["ArchForgeDocs<br/>this site"]
   Backend -->|contract| Admin
   Backend -->|contract| Web
@@ -52,7 +52,7 @@ flowchart LR
 |------------|------|------------|
 | **ArchForge** | Backend. `archforge-server-admin` + `archforge-server-web` | `:8080` / `:8081` |
 | **ArchForgeAdmin** | Admin UI (vue-pure-admin) | `:8848` → `:8080` |
-| **ArchForgeWeb** | C-end (Next.js) | `:3000` → `:8081` |
+| **ArchForgeWeb** | C-end (React Router + shadcn/ui) | `:3000` → `:8081` |
 | **ArchForgeDocs** | This VitePress site | `npm run docs:dev` |
 
 <p>

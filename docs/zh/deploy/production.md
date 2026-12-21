@@ -22,7 +22,7 @@ ArchForge 生产环境部署的检查清单与指南。
 | 14 | 设置 `CORS_ALLOWED_ORIGINS` | **关键** | 写明具体来源，不能用 `*`——除 dev/test 外的 profile 不配置就拒绝启动 |
 | 15 | 设置 `ALERT_WEBHOOK_URL` | 高 | Alertmanager 投递告警的地址（见[可观测性](./observability.md)） |
 | 16 | 设置 `WEB_PUBLIC_URL` | 高 | C 端站点公网地址（`server-admin` 与 `server-web` 均依赖它生成封面/文件 URL、邮件与通知链接） |
-| 17 | 设置 `TRUSTED_PROXIES` / `TRUSTED_PROXY_HOPS` | **关键** | 后端反向代理 IP/CIDR（`TRUSTED_PROXIES`）与 Next.js BFF 限流代理跳数（`TRUSTED_PROXY_HOPS`） |
+| 17 | 设置 `TRUSTED_PROXIES` / `TRUSTED_PROXY_HOPS` | **关键** | 后端反向代理 IP/CIDR（`TRUSTED_PROXIES`）与 ArchForgeWeb Node BFF 限流代理跳数（`TRUSTED_PROXY_HOPS`） |
 | 18 | 升级 V29 前排查 `sys_user` 重复项 | 高 | Flyway V29 对 `username` / `email` 建立唯一索引（含已软删除行），若存在重复会中止迁移并列出重复项 |
 | 19 | 容器时区（`TZ`） | 中 | 后端 Dockerfile 默认设置 `TZ=Asia/Shanghai`（可通过 compose 环境变量覆盖） |
 | 20 | Webhook 与 CMS 投稿策略 | 中 | `/api/revalidate` 改为请求头（`Authorization: Bearer` / `X-Revalidate-Secret`）鉴权；`arch-forge.cms.web-auto-publish` 默认 `false`（C 端投稿先存草稿） |

@@ -16,7 +16,12 @@
   - 元表格 JSON 过滤参数名改用计数器（消除 SQL 注入）；JSON 请求体限制 2 MiB（超限 413）；`TRUSTED_PROXIES` 支持 CIDR；`@RepeatSubmit` 改为单条原子 `SET NX PX` 并按客户端 IP 隔离匿名请求；`ApiSignInterceptor` 先验签再占位 nonce 并绑定 HTTP 方法与目标路径；`/admin/idempotent/token` 与 `/web/idempotent/token` 要求登录并限流；`XssRequestWrapper` 补齐 `getHeaders` 转义。
 - **ChatAI、文件与运维**：
   - ChatAI 会话迁入 Redis（每用户 20 会话、每会话 100 消息、闲置 7 天过期）；C 端文件下载公开路径可选填充 `LoginContext` 使私有文件上传者可正常下载；后台删文件改为先删 DB 再删存储，S3 建桶仅响应 404；后端 Dockerfile 默认设置 `TZ=Asia/Shanghai`。
-- **ArchForgeWeb（`Next.js 16.5.1`）**：
+- **ArchForgeWeb 全面重构与美化（`React Router 7` + `Vite 8` + `shadcn/ui`）**：
+  - 将 `ArchForgeWeb` 重新设计并迁移至 **React Router v7**、**shadcn/ui（Radix UI）+ Tailwind CSS v4**、**Zustand**、**TanStack Query**、**TanStack Table**（通用 `<DataTable />` 驱动我的文章、操作日志与文章表格视图切换）以及 **React Hook Form + Zod**（分栏认证表单、实时密码强度条与分栏实时预览 Markdown 写作工作台）。
+  - 内置统一的 **Node 22 HttpOnly BFF + Nonce CSP 服务**（同时驱动 Vite 开发态中间件与生产容器 `dist-server/server/index.js`），完整保留零令牌浏览器存储、同源 CSRF 校验、按会话隔离刷新与 AI 爬虫拦截，客户端 gzip 体积降至 **351.1 kB JS / 10.4 kB CSS**，5/5 Playwright E2E 与 CSP 测试全绿。
+- **AI 原生 L4 平台落地（`ArchForge#16`）**：
+  - 合并 WP-0…WP-5：可信 `.agents/` 上下文与 `AgentAssetsConsistencyTest`、可失败契约（`oasdiff`）与覆盖率门禁、`./archforge verify --json` 与 MCP `tools/call`、离线定义驱动代码生成（`archforge meta generate` + 黄金模块 `archforge-codegen-golden`）以及基于 CODEOWNERS 的自治分级（`scripts/change-tier.py` + `scripts/ai-metrics.py`）。
+- **ArchForgeWeb（2026-12 前序加固）**：
   - `[locale]/layout.tsx` 将 CSP `x-nonce` 透传给 `ThemeProvider`，彻底修复深色模式首屏闪白与控制台 CSP 拦截（新增 `csp.spec.ts` 回归守护）。
   - 升级 Next.js 至 `16.5.1`、Vitest 至 `4.1.12`，补齐 `cross-spawn`/`vite`/`ws`/`fast-uri`/`semver` 安全钉选，恢复主干 CI 绿色。
   - 将 `apps/web/middleware.ts` 迁至 `apps/web/src/proxy.ts`，修复 `next dev` 与 Playwright `webServer` 忽略中间件的问题。

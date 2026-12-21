@@ -10,7 +10,7 @@ Two Spring Boot apps are built from one backend codebase, each with its own sa-t
 flowchart LR
   subgraph clients["Frontends"]
     A["ArchForgeAdmin<br/>Vue 3 · :8848"]
-    W["ArchForgeWeb<br/>Next.js · :3000"]
+    W["ArchForgeWeb<br/>React Router + BFF · :3000"]
   end
   subgraph backend["ArchForge — two Spring Boot apps"]
     SA["server-admin :8080<br/>B-end API · {code,message,data}"]

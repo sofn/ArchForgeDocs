@@ -9,7 +9,7 @@ ArchForge 由 **四个独立 Git 仓库** 并列组成。后端是领域驱动�
 workspace/
 ├── ArchForge/          # 后端（admin :8080 + web :8081）、API 契约（spec/）、AI 上下文（.agents/）
 ├── ArchForgeAdmin/     # 管理端 UI（vue-pure-admin）:8848 → :8080
-├── ArchForgeWeb/       # C 端 UI（Next.js）:3000 → :8081
+├── ArchForgeWeb/       # C 端 UI（React Router + shadcn/ui + Node BFF）:3000 → :8081
 └── ArchForgeDocs/      # 本 VitePress 站点
 ```
 
@@ -88,7 +88,7 @@ ArchForgeAdmin/
 
 ## C 端（ArchForgeWeb）
 
-`apps/web` 下的 Next.js App Router 应用（pnpm + Turborepo）。开发服务 `http://localhost:3000`，调用
+`apps/web` 下的 React Router v7 + Vite 8 + shadcn/ui 应用（Zustand、TanStack Query & Table、React Hook Form + Zod，内置 Node 22 HttpOnly BFF）。开发服务 `http://localhost:3000`，调用
 `http://localhost:8081`；它的 `src/types/schema.d.ts` 同样由契约生成。详见 [C 端 Web](./c-end-web.md)。
 
 ## 模块依赖

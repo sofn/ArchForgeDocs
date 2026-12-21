@@ -86,17 +86,18 @@ ArchForge adopts modern technologies with clear rationale for each choice.
 
 | Category | Technology | Version | Purpose |
 |----------|-----------|---------|---------|
-| Framework | Next.js | 16.5.1 | React framework with App Router (`src/proxy.ts` for locale + nonce CSP) |
-| UI | React | 19.x | Component library |
+| Routing | React Router | 7.18.x | Locale-prefixed routes (`/en`, `/zh`) + lazy code splitting |
+| UI | React + shadcn/ui (Radix) | 19.x | Accessible components, Lucide icons, Sonner toasts |
 | Language | TypeScript | 5.8.x | Type-safe JavaScript |
-| Styling | Tailwind CSS | 4.x | Utility-first CSS |
-| Components | shadcn/ui + lucide-react | -- | Headless UI primitives and icons |
-| i18n | next-intl | -- | English / Chinese localization |
-| Auth | Sa-Token (`StpWebUtil`) | 1.46.0 | HttpOnly BFF cookie auth (`/api/auth/*` + `/api/proxy/*`) |
-| Markdown | react-markdown + remark-gfm + rehype-highlight | -- | Article content rendering |
-| E2E Tests | Playwright | -- | End-to-end testing |
-| Build | Turborepo + pnpm workspaces | -- | Monorepo orchestration |
-| Dev port | 3000 | -- | Talks to web API `:8081` |
+| Styling | Tailwind CSS | 4.x | Utility-first CSS + light/dark design tokens |
+| State | Zustand | 5.x | Auth indicator (`useAuthStore`) & persisted UI preferences |
+| Server Data | TanStack Query + `openapi-fetch` | 5.x | Caching, mutations & contract-typed HTTP client |
+| Tables | TanStack Table | 8.x | Reusable `<DataTable />` (sorting, search, column visibility) |
+| Forms | React Hook Form + Zod | 7.x / 4.x | Schema-validated forms & live Markdown studio |
+| Auth & BFF | Node 22 BFF + Sa-Token (`StpWebUtil`) | 1.46.0 | HttpOnly cookie auth (`/api/auth/*` + `/api/proxy/*`) + Nonce CSP |
+| Markdown | react-markdown + remark-gfm + rehype-highlight | 10.x | Article content rendering & syntax highlighting |
+| Build & E2E | Vite 8 + Turborepo + Vitest + Playwright | Vite 8.x | Fast builds, unit tests & browser E2E |
+| Dev port | 3000 | -- | Talks to web API `:8081` via same-origin BFF |
 
 ## Deployment
 

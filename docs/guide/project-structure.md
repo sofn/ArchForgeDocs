@@ -10,7 +10,7 @@ version of this page.
 workspace/
 ├── ArchForge/          # backend (admin :8080 + web :8081), the API contract (spec/), AI context (.agents/)
 ├── ArchForgeAdmin/     # admin UI (vue-pure-admin) :8848 → :8080
-├── ArchForgeWeb/       # C-end UI (Next.js) :3000 → :8081
+├── ArchForgeWeb/       # C-end UI (React Router + shadcn/ui + Node BFF) :3000 → :8081
 └── ArchForgeDocs/      # this VitePress site
 ```
 
@@ -90,7 +90,7 @@ ArchForgeAdmin/
 
 ## C-end (ArchForgeWeb)
 
-Next.js App Router application in `apps/web` (pnpm + Turborepo). Dev server `http://localhost:3000`, talking to
+React Router v7 + Vite 8 + shadcn/ui application in `apps/web` (Zustand, TanStack Query & Table, React Hook Form + Zod, plus a built-in Node 22 HttpOnly BFF). Dev server `http://localhost:3000`, talking to
 `http://localhost:8081`; its `src/types/schema.d.ts` is generated from the contract as well. Details:
 [C-end Web](./c-end-web.md).
 

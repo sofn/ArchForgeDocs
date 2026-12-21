@@ -16,7 +16,12 @@ Manual changelog for the documentation site. Data as of **2026-12**.
   - Meta-table JSON filter parameter naming uses counters (eliminating SQL injection); JSON request bodies are capped at 2 MiB (413); `TRUSTED_PROXIES` supports CIDR; `@RepeatSubmit` uses atomic `SET NX PX` with client-IP isolation; `ApiSignInterceptor` verifies HMAC before claiming nonce and binds HTTP method + target; `/admin/idempotent/token` and `/web/idempotent/token` require auth + rate limit; `XssRequestWrapper` also sanitizes `getHeaders`.
 - **ChatAI, files & ops**:
   - ChatAI sessions moved to Redis (20 sessions/user, 100 messages/session, 7-day idle TTL); web file downloads populate optional `LoginContext` so private uploaders can download their own files; admin file delete removes DB row first and S3 bucket creation only triggers on 404; backend Dockerfiles set `TZ=Asia/Shanghai`.
-- **ArchForgeWeb (`Next.js 16.5.1`)**:
+- **ArchForgeWeb Redesign (`React Router 7` + `Vite 8` + `shadcn/ui`)**:
+  - Redesigned and migrated `ArchForgeWeb` from Next.js to **React Router v7**, **shadcn/ui (Radix UI) + Tailwind CSS v4**, **Zustand**, **TanStack Query**, **TanStack Table** (`<DataTable />` across My Articles, Operation Logs, and Articles table view), and **React Hook Form + Zod** (split-panel auth forms, password strength meter, and live split Markdown studio).
+  - Replaced framework middleware with a unified **Node 22 HttpOnly BFF + Nonce CSP server** shared by Vite dev middleware and the production container (`dist-server/server/index.js`), cutting client gzip bundle size to **351.1 kB JS / 10.4 kB CSS** and keeping 5/5 Playwright E2E + CSP tests green.
+- **AI-Native L4 Platform (`ArchForge#16`)**:
+  - Shipped WP-0…WP-5: trusted `.agents/` context & `AgentAssetsConsistencyTest`, fail-closed CI contract (`oasdiff`) & coverage gates, `./archforge verify --json` & MCP `tools/call`, offline definition-driven codegen (`archforge meta generate` + committed `archforge-codegen-golden`), and CODEOWNERS-based Autonomy Tiers (`scripts/change-tier.py` + `scripts/ai-metrics.py`).
+- **ArchForgeWeb (earlier 2026-12 hardening)**:
   - Passed CSP `x-nonce` through `[locale]/layout.tsx` to `ThemeProvider` (no dark-mode flash, zero CSP errors, guarded by `csp.spec.ts`).
   - Upgraded Next.js to `16.5.1` + Vitest `4.1.12` and pinned transitive security overrides (`cross-spawn`, `vite`, `ws`, `fast-uri`, `semver`), restoring green CI.
   - Migrated `apps/web/middleware.ts` to `apps/web/src/proxy.ts` so `next dev` and Playwright `webServer` execute locale redirects, nonce CSP, and guards properly.

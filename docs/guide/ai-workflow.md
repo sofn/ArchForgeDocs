@@ -18,7 +18,7 @@ Do not load every skill. Progressive disclosure keeps context small.
 |------|---------------------------|
 | ArchForge | Java 25, Gradle, sa-token, two servers, Spotless. Owns the contract: `spec/openapi.yaml` is generated (`./gradlew generateOpenApi`). |
 | ArchForgeAdmin | Vue 3 admin on `:8848`, `/api` → `:8080`. `{code,message,data}`. |
-| ArchForgeWeb | Next.js C-end on `:3000` → `:8081`. ProblemDetail errors. Locale prefix `/en` `/zh`. |
+| ArchForgeWeb | React Router + shadcn/ui + Zustand + TanStack C-end on `:3000` → `:8081` (Node HttpOnly BFF). ProblemDetail errors. Locale prefix `/en` `/zh`. |
 | ArchForgeDocs | VitePress only. Describe, do not invent APIs. |
 
 ## CLI and MCP
