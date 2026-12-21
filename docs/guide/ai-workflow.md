@@ -27,11 +27,11 @@ From the backend repo:
 
 ```bash
 ./archforge --help
-./archforge skills install --tool claude
-./archforge --mcp
+./archforge skills install claude
+./archforge mcp
 ```
 
-`skills install` copies agent skills into the tool's skill directory. `--mcp` runs a Phase-1 stdio MCP server so an IDE agent can call CLI commands without inventing shell.
+`skills install claude` mirrors the skills, reviewer personas and commands from `.agents/` into `.claude/`. `./archforge mcp` (registered in `.mcp.json`) is a stdio MCP server exposing `project_info`, `skill_list`, `doctor`, `status`, `verify` and `meta_check` — read-only and verification commands only.
 
 ## Cross-repo change
 
