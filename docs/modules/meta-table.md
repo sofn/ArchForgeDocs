@@ -82,24 +82,30 @@ duplicates on unique columns all come back as `10408` with the column name.
 
 ### Code Generation
 
-Each meta table can generate a full module scaffold using FreeMarker templates:
+Pure CRUD needs no code — the meta-table runtime serves it from the definition. When a table needs behaviour, the
+generator emits a deterministic skeleton in the ADR-0016 module shape — a self-contained
+`archforge-module-<table-code>` with `api.{domain,dto,errors}` and `internal.{dao,service,web}`, package-info files,
+Flyway migration, menu seed, error codes, request/response types, controller, a module-local
+`ModuleArchitectureTest` and the module's `AGENTS.md`:
 
-**Backend (`example/<tableCode>` by default)**
+**Backend (`archforge-module-<table-code>` by default)**
 
 - `build.gradle.kts`
-- `domain/{Entity}.java`
-- `dao/{Entity}Dao.java`
-- `dto/{Entity}CreateRequest.java`
-- `dto/{Entity}UpdateRequest.java`
-- `dto/{Entity}ListRequest.java`
-- `dto/{Entity}Response.java`
-- `dto/{Entity}PageResult.java`
-- `service/{Entity}Service.java`
-- `rest/{Entity}Controller.java`
-- Error code / exception / project module classes
-- Integration test skeleton
+- `AGENTS.md`
+- `api/domain/{Entity}.java`
+- `api/dto/{Entity}CreateRequest.java`
+- `api/dto/{Entity}UpdateRequest.java`
+- `api/dto/{Entity}ListRequest.java`
+- `api/dto/{Entity}Response.java`
+- `api/dto/{Entity}PageResult.java`
+- `api/errors/{Entity}ErrorCode.java`, `{Entity}Exception.java`, `{Entity}ProjectModule.java`
+- `internal/dao/{Entity}Repository.java`
+- `internal/service/{Entity}Service.java`
+- `internal/web/{Entity}Controller.java`
+- `src/main/resources/db/migration/<table-code>/V1__<table_code>_table.sql`, `V2__<table_code>_menus.sql`
+- `src/test/java/.../ModuleArchitectureTest.java`, `{Entity}IntegrationTest.java`
 
-**Frontend (`src/views/<tableCode>` by default)**
+**Frontend (only with `--frontend-dir` or a frontend directory in the HTTP request)**
 
 - `src/api/<tableCode>.ts`
 - `src/router/modules/<tableCode>.ts`
@@ -108,7 +114,18 @@ Each meta table can generate a full module scaffold using FreeMarker templates:
 - `src/views/<tableCode>/index.vue`
 - `src/views/<tableCode>/form/index.vue`
 
-The generated controller delegates list/export/import to `MetaTableCrudService` and reuses the dynamic table runtime.
+Run it offline from a definition YAML (no database, no running server):
+
+```bash
+./archforge meta generate --table <table_code> [--dry-run] [--refresh] [--json]
+```
+
+`--dry-run` prints the file plan without writing anything. `--refresh` updates only files nobody changed since the
+last generation — `.archforge/codegen.json` holds whitespace-insensitive fingerprints and edited files are reported
+as `SKIPPED_MODIFIED`. Nothing is ever deleted, and the default HTTP base path is `/admin/<table-code>`. The
+generator's own output for a reference definition is committed as `archforge-codegen-golden` and built under every
+gate. The generated controller delegates list/export/import to `MetaTableCrudService` and reuses the dynamic table
+runtime.
 
 ## Data Model
 

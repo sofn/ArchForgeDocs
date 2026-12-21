@@ -27,11 +27,11 @@ ArchForge 按「Agent 无需口口相传」来写。人和 Agent 读同一批文
 
 ```bash
 ./archforge --help
-./archforge skills install --tool claude
-./archforge --mcp
+./archforge skills install claude
+./archforge mcp
 ```
 
-`skills install` 把 skill 装进对应工具目录。`--mcp` 提供 Phase-1 stdio MCP，IDE Agent 不必自己编 shell。
+`skills install claude` 把 `.agents/` 里的 skill、评审人设和命令镜像到 `.claude/`。`./archforge mcp`（已在 `.mcp.json` 注册）是 stdio MCP 服务，提供 `project_info`、`skill_list`、`doctor`、`status`、`verify`、`meta_check`——只有只读与验证类命令。
 
 ## 跨仓变更
 
