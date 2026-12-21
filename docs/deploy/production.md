@@ -21,10 +21,11 @@ A checklist and guide for deploying ArchForge to a production environment.
 | 13 | Set memory limits | Medium | JVM flags or Docker resource limits |
 | 14 | Set `CORS_ALLOWED_ORIGINS` | **Critical** | Explicit origins, no `*` — every profile except dev/test refuses to start otherwise |
 | 15 | Set `ALERT_WEBHOOK_URL` | High | Where Alertmanager delivers alerts (see [Observability](./observability.md)) |
-| 16 | Set `WEB_PUBLIC_URL` | High | Public URL of the C-end site (links in mails and notifications) |
-| 17 | Set `TRUSTED_PROXIES` | **Critical** | Reverse-proxy IPs or CIDR ranges (e.g. nginx / Next.js BFF); if empty, per-IP rate limiting falls back to the proxy address |
+| 16 | Set `WEB_PUBLIC_URL` | High | Public URL of the C-end site (used by both `server-admin` and `server-web` for file/cover URLs, mails, and notifications) |
+| 17 | Set `TRUSTED_PROXIES` / `TRUSTED_PROXY_HOPS` | **Critical** | Reverse-proxy IPs/CIDRs for backend (`TRUSTED_PROXIES`) and proxy hop count for Next.js BFF rate limiting (`TRUSTED_PROXY_HOPS`) |
 | 18 | Check duplicate `sys_user` rows before V29 | High | Flyway V29 enforces unique `username` and `email` (including soft-deleted rows) and stops naming any duplicates |
 | 19 | Container timezone (`TZ`) | Medium | Backend Dockerfiles default to `TZ=Asia/Shanghai` (override via compose `TZ` if needed) |
+| 20 | Webhook & CMS moderation settings | Medium | Send `REVALIDATE_SECRET` via `Authorization: Bearer` / `X-Revalidate-Secret` header; `arch-forge.cms.web-auto-publish` defaults to `false` (C-end posts enter `DRAFT`) |
 
 `docker-compose.prod.yml` refuses to start until `DB_PASSWORD`, `REDIS_PASSWORD`, `ARCH_FORGE_RSA_PRIVATE_KEY`, `CORS_ALLOWED_ORIGINS` and `WEB_PUBLIC_URL` are set (`scripts/prod/.env.example` lists them). A contract test keeps the compose files in step with every variable the prod/staging profiles require.
 

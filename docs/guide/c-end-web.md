@@ -28,11 +28,11 @@ apps/web/
 │   │   │   ├── (marketing)/    # Public pages: home, articles, article detail
 │   │   │   ├── (auth)/         # Login, register, forgot-password
 │   │   │   └── (user)/         # Authenticated pages: articles/me, write, profile, change-password, notifications
-│   │   ├── api/                # BFF routes: auth/login|register|logout, proxy/[...path], og, revalidate
+│   │   ├── api/                # BFF routes: auth/login|register|logout|refresh, proxy/[...path], og, revalidate
 │   │   └── rss.xml/ sitemap.ts robots.ts
 │   ├── components/             # ui/, shared/, layout/, providers/, theme/, boundaries/
 │   ├── i18n/                   # next-intl navigation / routing / request
-│   ├── lib/                    # http/ (client, server, auth-cookies, rate-limit), api/, query/, bots.ts
+│   ├── lib/                    # http/ (client, server, auth-cookies, origin-check, proxy-path, rate-limit), api/, query/, bots.ts
 │   └── types/                  # GENERATED schema.d.ts + enums.generated.ts
 ├── messages/
 │   ├── en.json                 # English translations
@@ -46,10 +46,11 @@ apps/web/
 
 ### Authentication & CSP Security
 
-- **HttpOnly BFF cookies**: BFF routes (`/api/auth/login`, `/api/auth/register`, `/api/auth/logout`) exchange backend tokens for `HttpOnly; Secure; SameSite=Lax` cookies. Auth tokens are never written to `localStorage` or JS-readable cookies (`hasSession` is the only readable signal).
-- **Same-origin API proxy**: browser calls go through `/api/proxy/[...path]`, which injects `Authorization` from HttpOnly cookies, performs single-flight token refresh (atomic `GETDEL`, 30-day refresh TTL), rate-limits per IP, and blocks direct proxying of auth endpoints.
-- **Nonce CSP**: `src/proxy.ts` generates a per-request nonce (`x-nonce` header → `[locale]/layout.tsx` → `ThemeProvider nonce`) with `script-src 'self' 'nonce-…' 'strict-dynamic'` and `connect-src 'self'` (no `unsafe-inline` / `unsafe-eval` in production).
-- **Route guards**: `src/proxy.ts` redirects unauthenticated requests on protected pages (`/{locale}/articles/me`, `/write`, `/profile`, `/notifications`, `/change-password`) to `/{locale}/login`; the `(user)` layout validates session freshness against `server-web`.
+- **HttpOnly BFF cookies**: BFF routes (`/api/auth/login`, `/api/auth/register`, `/api/auth/logout`, `/api/auth/refresh`) exchange backend tokens for `HttpOnly; Secure; SameSite=Lax` cookies. Mutating BFF routes verify same-origin `Origin` / `Sec-Fetch-Site`, and `GET /api/auth/logout` only clears local cookies with strict same-origin redirect validation.
+- **Same-origin API proxy**: browser calls go through `/api/proxy/[...path]`, which strictly normalizes paths to the `web/` prefix allowlist (blocking auth endpoints and upstream redirects), allowlists the upstream auth header (`Authorization` / `satoken`), performs per-`refreshToken`-scoped single-flight refresh (never shared across users), and enforces memory-bounded rate limits using proxy-appended IPs (`TRUSTED_PROXY_HOPS`).
+- **Nonce CSP & HSTS**: `src/proxy.ts` generates a per-request nonce (`x-nonce` header → `[locale]/layout.tsx` → `ThemeProvider nonce`) with `script-src 'self' 'nonce-…' 'strict-dynamic'` and `connect-src 'self'` (no `unsafe-inline` / `unsafe-eval` in production), and `next.config.ts` adds production `Strict-Transport-Security`.
+- **On-demand revalidation (`/api/revalidate`)**: authenticates via `Authorization: Bearer <REVALIDATE_SECRET>` or `X-Revalidate-Secret` header using constant-time comparison (query-string secrets are rejected).
+- **Route guards**: `src/proxy.ts` redirects unauthenticated requests on protected pages (`/{locale}/articles/me`, `/write`, `/profile`, `/notifications`, `/change-password`) to `/{locale}/login`; the `(user)` layout validates session freshness against `server-web` and bounces expired access tokens with a valid refresh cookie through `/api/auth/refresh`.
 - **Password change / reset**: revokes all active sessions and refresh tokens for that user across both realms.
 
 ### Internationalization

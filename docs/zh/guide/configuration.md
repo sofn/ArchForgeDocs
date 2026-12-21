@@ -273,12 +273,20 @@ management:
 
 `arch-forge.request-log` 每个请求记一行（接口、方法、状态、耗时，开启时附带请求/响应体）：
 
-- `mask-fields` 里的是**键名片段**：键名（忽略大小写、`_` 和 `-`）**包含**任一片段就脱敏，所以 `token` 同时覆盖 `accessToken` 与 `refresh_token`。
-- `staging` 与 `prod` 把 `include-request-payload`、`include-response-payload` 设为 `false`——请求/响应体里有会话 token 和个人信息。
-- 超过 64 KB（或更大的 `max-payload-length`）的载荷只记录长度。
+- `include-request-payload` 与 `include-response-payload` **默认均为 `false`**（失败安全）。仅 `dev` 显式开启；`staging` 与 `prod` 保持 `false`，防止携带会话 token 与 PII 的载荷落盘。
+- 请求/响应体内存镜像受 `max-capture-bytes`（默认 `64 KB`）硬上限约束；超限载荷只记录长度，不耗尽堆内存也不影响下游读取原始流。
+- `mask-fields` 里的是**键名片段**：键名（忽略大小写、`_` 和 `-`，支持 JSON `\uXXXX` 转义、数组/对象值以及 `user[password]` 等嵌套表单键）**包含**任一片段即脱敏。默认覆盖 `password`、`token`、`secret`、`authorization`、`apikey`、`cookie`、`session`、`jwt`、`bearer`、`otp`、`totp`、`cvv`、`salt` 等。
+- 全部日志字段（query 参数、`User-Agent`、`api`、`ip`）统一剥离 CR/LF/TAB 与控制字符，防止 TSV 列篡改与多行日志注入。
 - 每行日志都带 `[traceId,requestId]`，把 traceId 粘到 Jaeger / Grafana 就能打开这次请求的链路。
-- 脱敏是一次线性扫描，写日志出错也不会改变响应。每个请求只记录一次——异常逃出过滤链时由随后的 `/error` 转发记录最终状态码。
-- 客户端 IP 每个请求只解析一次，只信任 `arch-forge.security.trusted-proxies`（与限流共用这份名单）转发来的头：在这些代理之后，取 `X-Forwarded-For` 里代理没有追加的最右一个地址；否则取对端地址。请求日志、操作日志、登录日志和在线用户都用这个值——客户端没法自己决定写进去的 IP。
+- 脱敏是一次线性扫描，写日志出错也不会改变响应。每个请求只记录一次——异常逃出过滤链时由随后的 `/error` 转发记录最终状态码并复用原 `requestId`。
+- 客户端 IP 每个请求只解析一次，只信任 `arch-forge.security.trusted-proxies`（支持单 IP 与 IPv4/IPv6 CIDR）转发来的头：在这些代理之后，取 `X-Forwarded-For` 中最右侧且非可信代理的合法 IP；否则取对端地址。
+
+## CMS 与 Starters 配置
+
+- **C 端投稿审核（`arch-forge.cms.web-auto-publish`）**：默认 **`false`**。经 `POST /web/articles` 提交的文章默认进入 `DRAFT` 草稿（限流 5 次/分钟/用户；作者本人可通过 `GET /web/articles/{slug}` 预览自己的草稿），经后台审核发布后对外可见。设为 `true` 可开启投稿自动发布。
+- **管理端文章状态流转**：`POST /admin/cms/article/create` 固定创建 `DRAFT`，`PUT /admin/cms/article/update` 不修改状态；全部状态变更收口至 `/publish`（支持 `DRAFT`/`OFFLINE` → `PUBLISHED`）与 `/offline`（`PUBLISHED` → `OFFLINE`）并由独立权限守卫。
+- **Redisson 与 Redis 序列化**：`archforge-redisson-starter` 显式将 Redisson 默认 Codec 钉死为 `StringCodec.INSTANCE`（禁用默认 `Kryo5Codec`/`JavaSerializer`），同步读取 `spring.data.redis.ssl.enabled` 与 ACL `username`，并为 `server-admin` 与 `server-web` 统一装配白名单 JSON `RedisTemplate`。
+- **多级缓存（`arch-forge.cache.composite`）**：支持独立开关 L1/L2、按应用隔离的 `key-prefix`（默认取 `spring.application.name`）、防雪崩 `redis-ttl-jitter-ratio`（默认 `0.1`）以及事务 `afterCommit` L1/广播一致性同步。
 
 ## 相关页面
 

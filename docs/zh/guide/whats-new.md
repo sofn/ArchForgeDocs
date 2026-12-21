@@ -22,6 +22,13 @@
   - 将 `apps/web/middleware.ts` 迁至 `apps/web/src/proxy.ts`，修复 `next dev` 与 Playwright `webServer` 忽略中间件的问题。
 - **ArchForgeAdmin**：
   - Flyway V30 修正服务监控菜单路径（`/monitor/server/index`）消除白屏；退出登录调 `POST /admin/auth/logout` 吊销服务端会话；首页仪表盘与用户管理页辅助查询按权限守卫（无权限角色 0 个 403 弹窗）；默认隐藏模板演示菜单与静态 `chatai`；`.prettierignore` 忽略自动生成的 SDK 类型文件，消除 CI SDK 同步格式漂移。
+  - 原始 SVG 图标接入 `DOMParser` 严格白名单净化，移除 4 处 `ElMessageBox.confirm` 的 `dangerouslyUseHTMLString` 改用 Vue VNode，加固 `frameSrc` 协议校验与 `<iframe sandbox>`，补齐 Axios 401 单飞刷新与 `/admin/...` 上传路径，未勾选免登录时 `user-info` 存入 `sessionStorage`，登出彻底清理缓存路由并净化打印/滚动 DOM。
+- **扩展专项审计清零（CLI、Meta-Designer、Starters、CMS 与 BFF）**：
+  - **CLI 与 Meta-Designer**：修复 `MetaTableValidator` 32 位小数位数溢出、代码生成目录防误删/符号链接逃逸与模板注入、`RedisUtil.setCacheList` 可变参错绑、Jackson 3 `JsonUtil` 回归及 CLI 删卷二次确认。
+  - **Starters**：Redisson 默认 Codec 钉死为 `StringCodec.INSTANCE` 并为缓存同步绑定非多态 JSON Codec、对齐 `spring.data.redis.ssl.enabled` 与 ACL 用户名、消除 `server-web` 原生 JDK 序列化、请求/响应日志有界捕获 + 全字段防 CRLF/TSV 注入 + CIDR 代理识别、多级缓存事务 `afterCommit` 同步、`DistributedLockAspect` 切换 `SimpleEvaluationContext` + fail-fast SpEL + `@Order` 优先于事务、`@Async` 与 `StructuredTaskScope` 透传 OTel+MDC。
+  - **CMS**：新增保护 Markdown 语法的 `CmsContentSanitizer`、C 端投稿默认 `DRAFT`（`arch-forge.cms.web-auto-publish=false`）配 `@RateLimit` 与作者自预览、状态变更收口至 `/publish`/`/offline`、图片上传统一走 `FileUploadValidator`（禁 SVG）、消除管理端 N+1/2N+1 查询，并新增 Flyway `cms/V2`（软删部分唯一索引、`@Version` 乐观锁与二级索引）。
+  - **ArchForgeWeb BFF**：代理刷新按 `refreshToken` 哈希隔离彻底杜绝跨用户串号、`/api/proxy/*` 强制归一化 `web/` 白名单与 `tokenName` 头白名单、BFF 写接口加同源 CSRF 校验、新增 `GET /api/auth/refresh` 保活 SSR 会话、`/api/revalidate` 改用请求头与常量时间比较、生产启用 HSTS。
+  - **CI**：`ArchForge` GitHub Actions 全面升级至原生 Node 24 主版本（`checkout@v7`、`setup-java@v6`、`setup-node@v7`、`setup-gradle@v6`、`upload-artifact@v7`、`download-artifact@v8`）。
 
 ## 2026-10 — 安全与运维加固
 

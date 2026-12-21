@@ -28,11 +28,11 @@ apps/web/
 │   │   │   ├── (marketing)/    # 公开页面：首页、文章列表与详情
 │   │   │   ├── (auth)/         # 登录、注册、找回密码
 │   │   │   └── (user)/         # 受保护页面：我的文章、写文章、个人中心、修改密码、通知
-│   │   ├── api/                # BFF 路由：auth/login|register|logout、proxy/[...path]、og、revalidate
+│   │   ├── api/                # BFF 路由：auth/login|register|logout|refresh、proxy/[...path]、og、revalidate
 │   │   └── rss.xml/ sitemap.ts robots.ts
 │   ├── components/             # ui/、shared/、layout/、providers/、theme/、boundaries/
 │   ├── i18n/                   # next-intl 导航 / 路由 / 请求配置
-│   ├── lib/                    # http/（client、server、auth-cookies、rate-limit）、api/、query/、bots.ts
+│   ├── lib/                    # http/（client、server、auth-cookies、origin-check、proxy-path、rate-limit）、api/、query/、bots.ts
 │   └── types/                  # 自动生成的 schema.d.ts + enums.generated.ts
 ├── messages/
 │   ├── en.json                 # 英文翻译
@@ -46,10 +46,11 @@ apps/web/
 
 ### 认证与 CSP 安全
 
-- **HttpOnly BFF Cookie**：BFF 路由（`/api/auth/login`、`/api/auth/register`、`/api/auth/logout`）将后端令牌转为 `HttpOnly; Secure; SameSite=Lax` Cookie。认证令牌绝不写入 `localStorage` 或 JS 可读 Cookie（仅保留 `hasSession` 标记）。
-- **同源 API 代理**：浏览器请求统一经 `/api/proxy/[...path]` 转发，从 HttpOnly Cookie 注入 `Authorization`、执行单飞令牌刷新（原子 `GETDEL`，refresh token 默认 30 天）、按 IP 限流并禁止直接代理认证端点。
-- **Nonce CSP**：`src/proxy.ts` 为每个请求生成一次性 nonce（通过 `x-nonce` 请求头 → `[locale]/layout.tsx` → `ThemeProvider nonce`），生产环境启用 `script-src 'self' 'nonce-…' 'strict-dynamic'` 与 `connect-src 'self'`（无 `unsafe-inline` / `unsafe-eval`）。
-- **路由守卫**：`src/proxy.ts` 将未登录访问受保护页面（`/{locale}/articles/me`、`/write`、`/profile`、`/notifications`、`/change-password`）重定向至 `/{locale}/login`；`(user)` 布局向 `server-web` 校验会话真实有效性。
+- **HttpOnly BFF Cookie**：BFF 路由（`/api/auth/login`、`/api/auth/register`、`/api/auth/logout`、`/api/auth/refresh`）将后端令牌转为 `HttpOnly; Secure; SameSite=Lax` Cookie。全部 BFF 写接口校验同源 `Origin` / `Sec-Fetch-Site`，`GET /api/auth/logout` 仅清理本地 Cookie 并严格校验同源重定向防 Logout CSRF 与开放重定向。
+- **同源 API 代理**：浏览器请求经 `/api/proxy/[...path]` 转发，强制路径归一化并限定 `web/` 前缀白名单（阻断认证端点与上游 3xx 重定向）、白名单限制认证头名（`Authorization` / `satoken`）、按 `refreshToken` 哈希隔离单飞刷新（绝不跨用户共享），并按代理追加的真实客户端 IP（`TRUSTED_PROXY_HOPS`）执行内存有界限流。
+- **Nonce CSP 与 HSTS**：`src/proxy.ts` 为每个请求生成一次性 nonce（通过 `x-nonce` 请求头 → `[locale]/layout.tsx` → `ThemeProvider nonce`），生产环境启用 `script-src 'self' 'nonce-…' 'strict-dynamic'` 与 `connect-src 'self'`，`next.config.ts` 生产环境附带 `Strict-Transport-Security`。
+- **按需缓存刷新（`/api/revalidate`）**：仅接受 `Authorization: Bearer <REVALIDATE_SECRET>` 或 `X-Revalidate-Secret` 请求头并通过常量时间比较校验（拒绝 URL query 传密钥）。
+- **路由守卫**：`src/proxy.ts` 将未登录访问受保护页面（`/{locale}/articles/me`、`/write`、`/profile`、`/notifications`、`/change-password`）重定向至 `/{locale}/login`；`(user)` 布局在 AccessToken 过期但仍持有有效 `refreshToken` 时经 `/api/auth/refresh` 无感续期。
 - **修改/重置密码**：同时吊销该用户在管理端与 C 端的全部会话和 refresh token。
 
 ### 国际化

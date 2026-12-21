@@ -273,12 +273,20 @@ Orchestrator probes keep using the business port through `/livez` and `/readyz` 
 
 `arch-forge.request-log` writes one line per request (API, method, status, time, plus bodies where enabled):
 
-- `mask-fields` entries are **key fragments**: a key that *contains* one (case-insensitive, `_` and `-` ignored) is masked, so `token` also covers `accessToken` and `refresh_token`.
-- `staging` and `prod` set `include-request-payload` and `include-response-payload` to `false` — bodies carry session tokens and personal data.
-- Payloads longer than 64 KB (or `max-payload-length`, if larger) are logged as their length only.
+- `include-request-payload` and `include-response-payload` default to **`false`** (fail-safe). `dev` enables them explicitly; `staging` and `prod` keep them `false` so bodies carrying session tokens and PII are never written to disk.
+- Request/response payload buffering is bounded by `max-capture-bytes` (default `64 KB`); payloads above the cap are logged as their length only without overflowing heap or breaking downstream reads.
+- `mask-fields` entries are **key fragments**: a key that *contains* one (case-insensitive, `_` and `-` ignored, including `\uXXXX` JSON escapes, JSON arrays/objects, and nested form keys like `user[password]`) is masked. Default fragments cover `password`, `token`, `secret`, `authorization`, `apikey`, `cookie`, `session`, `jwt`, `bearer`, `otp`, `totp`, `cvv`, `salt`, etc.
+- All logged fields (query params, `User-Agent`, `api`, `ip`) strip CR/LF/TAB/control characters to prevent TSV column and multiline log injection.
 - Every log line carries `[traceId,requestId]`; paste the traceId into Jaeger / Grafana to open the request's trace.
-- Masking is a single linear scan, and a failure while writing the log line never changes the response. A request is recorded once — the `/error` dispatch that follows an escaping exception records the final status.
-- The client IP is resolved once per request and trusts forwarding headers only from `arch-forge.security.trusted-proxies` (the list rate limiting uses): behind such a proxy it is the right-most `X-Forwarded-For` entry the proxies did not add; otherwise it is the peer address. The request log, the operation and login logs and the online-user list all use that value — a client cannot choose the IP that lands in them.
+- Masking is a single linear scan, and a failure while writing the log line never changes the response. A request is recorded once — the `/error` dispatch that follows an escaping exception records the final status and reuses the original `requestId`.
+- The client IP is resolved once per request and trusts forwarding headers only from `arch-forge.security.trusted-proxies` (supports exact IPs and IPv4/IPv6 CIDR): behind such a proxy it is the right-most valid IP in `X-Forwarded-For` that is not a trusted proxy; otherwise it is the peer address.
+
+## CMS & Starters
+
+- **C-end article moderation (`arch-forge.cms.web-auto-publish`)**: defaults to **`false`**. Articles submitted through `POST /web/articles` start as `DRAFT` (rate-limited at 5/min/user; authors can preview their own drafts via `GET /web/articles/{slug}`) and go live once published in admin. Set `arch-forge.cms.web-auto-publish: true` to restore auto-publishing.
+- **Admin article workflow**: `POST /admin/cms/article/create` always creates `DRAFT` and `PUT /admin/cms/article/update` keeps status unchanged; all status transitions go through `/publish` (`DRAFT`/`OFFLINE` → `PUBLISHED`) and `/offline` (`PUBLISHED` → `OFFLINE`) with their dedicated RBAC permissions.
+- **Redisson & Redis serialization**: `archforge-redisson-starter` pins Redisson's default codec to `StringCodec.INSTANCE` (never `Kryo5Codec` / `JavaSerializer`), syncs `spring.data.redis.ssl.enabled` and Redis ACL `username`, and auto-configures allow-listed JSON `RedisTemplate` on both `server-admin` and `server-web`.
+- **Composite cache (`arch-forge.cache.composite`)**: supports optional L1/L2 toggles, per-application `key-prefix` (defaults to `spring.application.name`), `redis-ttl-jitter-ratio` (default `0.1`), and transactional `afterCommit` L1/pub-sub coherence.
 
 ## Related Pages
 
