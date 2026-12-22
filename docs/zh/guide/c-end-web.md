@@ -116,7 +116,7 @@ pnpm --filter @archforge/web gen:api    # 从契约重新生成 schema.d.ts
 
 ## 测试
 
-- **Vitest**（`apps/web/src/**/*.test.ts`，2026-12 L4 变更时 13 个文件 / 83 个用例）：BFF 路由、限流、客户端地址、上游超时、`<head>` 解析、sitemap 缓存、dev nonce、环境加载、路由辅助、图片白名单、表单校验与 Zustand store。覆盖率下限：lines 72 / statements 70 / branches 66 / functions 45；`src/server/**` lines 85 / branches 70。
+- **Vitest**（`apps/web/src/**/*.test.ts`）：BFF 路由、限流、客户端地址、上游超时、`<head>` 解析、sitemap 缓存、dev nonce、环境加载、路由辅助、图片白名单、表单校验与 Zustand store。覆盖率下限：lines 72 / statements 70 / branches 66 / functions 45；`src/server/**` lines 85 / branches 70。
 - **Playwright**（`apps/web/e2e/`）：在 `E2E_PORT`（默认 3000）用 `pnpm build && pnpm start` 启动**生产**服务器，在 BFF 边界打桩接口，覆盖文章跳转、缺失 chunk 404、CSP nonce、语言切换与首页；设置 `E2E_USERNAME` / `E2E_PASSWORD` 时运行登录用例。CI 运行 `pnpm verify --e2e --contract --audit` 以及镜像冒烟（`/healthz`、nonce CSP、404、brotli、`docker stop` 优雅退出）。
 - **上下文门禁**：`src/repo-context.test.ts` 在 `.env.example`、规则文件路径/脚本、CODEOWNERS、路由表或兄弟仓 ArchForge 描述与代码漂移时报错。
 
@@ -133,18 +133,17 @@ pnpm dev
 ## 部署
 
 ```bash
-docker build -t archforge-web .
+docker build -t archforge-web-ui .
 docker run -p 3000:3000 \
   -e API_BASE_URL=http://server-web:8081 \
   -e SITE_URL=https://www.example.com \
-  -e TRUSTED_PROXY_HOPS=1 \
-  archforge-web
+  archforge-web-ui
 ```
 
 - 容器监听 `PORT`（默认 3000），提供 `/healthz`，收到 `SIGTERM` 时优雅退出。
 - 前面有反向代理时：设置 `X-Forwarded-Proto` 并覆盖 `X-Forwarded-Host`（BFF 据此推导公开源），并把 `TRUSTED_PROXY_HOPS` 设为代理跳数。
-- 后端侧把 `WEB_PUBLIC_URL` 设为站点源——或 `<site>/api/proxy` 以经 BFF 提供文件下载（与 API 共用每客户端限流；后续可在 nginx 直连 `/web/file/` 绕开）——并把 BFF 地址加入 `TRUSTED_PROXIES`，后端按 IP 的限流才能看到真实访客。
-- **一体化镜像**：`./archforge build --allinone` 装配 `apps/web/dist`、`dist-server` 与 `package.json`；s6 服务 `web` 以 `TRUSTED_PROXY_HOPS=1` 在 nginx 后运行 BFF。独立的 Web 镜像标签为 `archforge-web-ui:<profile>`。
+- 后端侧把 `WEB_PUBLIC_URL` 设为 `<site>/api/proxy`，让文件下载经 BFF 提供（与 API 共用每客户端限流；后续可在 nginx 直连 `/web/file/` 绕开）。设为站点源仅在边缘代理同时把 `/web/file/` 请求转发给后端时才可行。并把 BFF 地址加入 `TRUSTED_PROXIES`，后端按 IP 的限流才能看到真实访客。
+- **一体化镜像**：`./archforge build --allinone` 装配 `apps/web/dist`、`dist-server` 与 `package.json`；s6 服务 `web` 在 nginx 后运行 BFF，`TRUSTED_PROXY_HOPS` 默认为 `1`（容器外还有一层代理终止 TLS 时设为 `2`）。独立的 Web 镜像标签为 `archforge-web-ui:<profile>`。
 
 ## 相关页面
 

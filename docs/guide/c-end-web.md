@@ -116,7 +116,7 @@ pnpm --filter @archforge/web gen:api    # regenerate schema.d.ts from the contra
 
 ## Testing
 
-- **Vitest** (`apps/web/src/**/*.test.ts`, 13 files / 83 tests at the 2026-12 L4 change): BFF routes, rate limiting, client address, upstream timeout, head resolution, sitemap caching, dev-server nonce, environment loading, route helpers, image allowlist, validation and stores. Coverage floors: lines 72 / statements 70 / branches 66 / functions 45; `src/server/**` lines 85 / branches 70.
+- **Vitest** (`apps/web/src/**/*.test.ts`): BFF routes, rate limiting, client address, upstream timeout, head resolution, sitemap caching, dev-server nonce, environment loading, route helpers, image allowlist, validation and stores. Coverage floors: lines 72 / statements 70 / branches 66 / functions 45; `src/server/**` lines 85 / branches 70.
 - **Playwright** (`apps/web/e2e/`): starts the **production** server on `E2E_PORT` (default 3000) with `pnpm build && pnpm start`, stubs the API at the BFF boundary, and checks article navigation, missing chunks (404), CSP nonces, locales and home; the login spec runs when `E2E_USERNAME` / `E2E_PASSWORD` are set. CI runs `pnpm verify --e2e --contract --audit` and a container smoke test (`/healthz`, nonce CSP, 404, brotli, graceful `docker stop`).
 - **Context guard**: `src/repo-context.test.ts` fails when `.env.example`, rule-file paths/scripts, CODEOWNERS, route tables or the sibling ArchForge description drift from the code.
 
@@ -133,18 +133,17 @@ Open [http://localhost:3000/en](http://localhost:3000/en).
 ## Deployment
 
 ```bash
-docker build -t archforge-web .
+docker build -t archforge-web-ui .
 docker run -p 3000:3000 \
   -e API_BASE_URL=http://server-web:8081 \
   -e SITE_URL=https://www.example.com \
-  -e TRUSTED_PROXY_HOPS=1 \
-  archforge-web
+  archforge-web-ui
 ```
 
 - The container listens on `PORT` (default 3000), serves `/healthz`, and stops cleanly on `SIGTERM`.
 - Behind a reverse proxy, set `X-Forwarded-Proto` and overwrite `X-Forwarded-Host` (the BFF derives its public origin from it), and set `TRUSTED_PROXY_HOPS` to the number of proxy hops.
-- On the backend, set `WEB_PUBLIC_URL` to the site origin — or `<site>/api/proxy` to serve file downloads through the BFF (shares the per-client API limit; a future nginx route for `/web/file/` can bypass it) — and include the BFF address in `TRUSTED_PROXIES` so per-IP backend limits see real visitors.
-- **All-in-one**: `./archforge build --allinone` stages `apps/web/dist`, `dist-server` and `package.json`; the `web` s6 service runs the BFF behind nginx with `TRUSTED_PROXY_HOPS=1`. The standalone Web image is tagged `archforge-web-ui:<profile>`.
+- On the backend, set `WEB_PUBLIC_URL` to `<site>/api/proxy` so file downloads go through the BFF (it shares the per-client API limit; a future nginx route for `/web/file/` can bypass it). Setting it to the site origin instead only works if the edge proxy also forwards `/web/file/` to the backend. Include the BFF address in `TRUSTED_PROXIES` so per-IP backend limits see real visitors.
+- **All-in-one**: `./archforge build --allinone` stages `apps/web/dist`, `dist-server` and `package.json`; the `web` s6 service runs the BFF behind nginx with `TRUSTED_PROXY_HOPS` defaulting to `1` (set `2` when another proxy terminates TLS in front of the container). The standalone Web image is tagged `archforge-web-ui:<profile>`.
 
 ## Related Pages
 

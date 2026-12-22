@@ -21,7 +21,7 @@ flowchart LR
   SPEC["ArchForge spec/<br/>openapi.yaml (generated) · enums.yaml"]
 
   A -->|"REST /api (vite proxy)"| SA
-  W -->|"BFF /api/proxy (REST + SSE)"| SW
+  W -->|"BFF /api/proxy (REST)"| SW
   SA --> PG & RD
   SW --> PG & RD
   SA -. "generateOpenApi" .-> SPEC
