@@ -10,7 +10,7 @@ ArchForge 由四个并列 Git 仓库组成。本页说明**各部分如何协作
 flowchart LR
   subgraph clients["前端"]
     A["ArchForgeAdmin<br/>Vue 3 · :8848"]
-    W["ArchForgeWeb<br/>React Router + BFF · :3000"]
+    W["ArchForgeWeb<br/>React SPA + Node BFF · :3000"]
   end
   subgraph backend["ArchForge —— 两个 Spring Boot 应用"]
     SA["server-admin :8080<br/>B 端 API · {code,message,data}"]
@@ -21,7 +21,7 @@ flowchart LR
   SPEC["ArchForge spec/<br/>openapi.yaml（生成）· enums.yaml"]
 
   A -->|"REST /api（vite 代理）"| SA
-  W -->|"REST + SSE"| SW
+  W -->|"BFF /api/proxy（REST）"| SW
   SA --> PG & RD
   SW --> PG & RD
   SA -. "generateOpenApi" .-> SPEC

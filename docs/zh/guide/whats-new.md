@@ -2,6 +2,13 @@
 
 文档站手工变更记录。数据截止 **2026-12**。
 
+## 2026-12 — ArchForgeWeb：Node BFF 后的 React SPA
+
+- **架构（ADR-0018）**：ArchForgeWeb 是 React Router SPA，由自己的 Node 22 BFF 托管。服务器为每个公开页面写入 `<head>`（标题、描述、canonical、hreflang、Open Graph、JSON-LD），对缺失文章/未知路径返回真实 404 状态，并生成完整 sitemap；文章正文仍由浏览器渲染。
+- **加固**：修复 dev CSP nonce 不一致；补充 404、预压缩、`/healthz` 与优雅退出；客户端地址不可伪造（`TRUSTED_PROXY_HOPS=0` 只信任 socket），所有后端调用带超时与 `X-Forwarded-For`，登录/注册请求体上限 64 KB，删除 `/api/revalidate`，并在服务端加载 `.env.local`。
+- **门禁与上下文**：`pnpm verify [--e2e] [--contract] [--audit] [--json]` 成为唯一入口；ESLint 强制类型感知 promise/安全/导入边界规则；Vitest 覆盖率下限；Playwright 针对生产服务器运行；CODEOWNERS + `change-tier.mjs` + `repo-context.test.ts` 守卫上下文；Prettier 成为门禁；CI 运行 verify、构建并冒烟镜像，Actions 按 SHA 钉选。
+- **跨仓**：ArchForge 的 `repos.yaml`、`frontend-page-dev`、`archforge build --allinone`（装配 `dist` + `dist-server` + `package.json`，s6 服务 `web`）、部署变量（`API_BASE_URL`、`SITE_URL`、`WEB_PUBLIC_URL=<site>/api/proxy`）与 ADR-0018。
+
 ## 2026-12 — Spring Boot 4.2、全仓审计清零、Next.js 16.5 与管理端修复
 
 - **底座升级**：后端升级至 **Spring Boot 4.2.0**、Gradle 9.9.3、Sa-Token 1.46.0、Flyway 12.11.0、OpenTelemetry 1.68.0、JUnit 6.1.3、Spock 2.5、Testcontainers 2.0.5；Spring Boot 版本号收敛至 `gradle.properties` 单一来源；Error Prone 2.53.0 重新开启 `UnusedVariable`。

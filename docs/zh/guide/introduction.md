@@ -20,7 +20,7 @@ Java 管理模板仍然靠功能数量取胜。ArchForge 靠 **工作如何被�
 - **Spring Boot 4.2.0 + Java 25** — 虚拟线程；可选 Liberica NIK Native Image（约 100ms 启动）
 - **Sa-Token 1.46.0** — `StpAdminUtil`（`:8080`）与 `StpWebUtil`（`:8081`）；不是 Spring Security JWT
 - **Vue 3 + Vite 8** 管理端 `:8848` → `:8080`
-- **React Router 7 + Vite 8 + shadcn/ui C 端**（Zustand、TanStack Query/Table、RHF+Zod、Node HttpOnly BFF）`:3000` → `:8081`
+- **React Router 7 + Vite 8 + shadcn/ui C 端 SPA**，由自带 Node 22 HttpOnly BFF 托管（Zustand、TanStack Query/Table、RHF+Zod，服务器输出 `<head>`/404/sitemap）`:3000` → `:8081`
 - **开发者 CLI** — 后端根目录 `./archforge`
 - **Flyway 12.11.0**、动态数据源、OpenTelemetry **1.68.0**
 - **Spring Modulith 2.1.0** — 模块边界与文档测试

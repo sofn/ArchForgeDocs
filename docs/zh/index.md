@@ -39,7 +39,7 @@ ArchForge 由 **四个独立 Git 仓库** 组成，并列克隆，没有 git sub
 flowchart LR
   Backend["ArchForge<br/>admin :8080 · web :8081<br/>spec/ · .agents/"]
   Admin["ArchForgeAdmin<br/>Vue :8848"]
-  Web["ArchForgeWeb<br/>React Router :3000"]
+  Web["ArchForgeWeb<br/>React SPA + Node BFF :3000"]
   Docs["ArchForgeDocs<br/>本文档"]
   Backend -->|契约| Admin
   Backend -->|契约| Web
@@ -52,7 +52,7 @@ flowchart LR
 |------|------|----------|
 | **ArchForge** | 后端。`archforge-server-admin` + `archforge-server-web` | `:8080` / `:8081` |
 | **ArchForgeAdmin** | 管理端 UI（vue-pure-admin） | `:8848` → `:8080` |
-| **ArchForgeWeb** | C 端（React Router + shadcn/ui） | `:3000` → `:8081` |
+| **ArchForgeWeb** | C 端（React Router SPA + Node BFF） | `:3000` → `:8081` |
 | **ArchForgeDocs** | 本 VitePress 站点 | `npm run docs:dev` |
 
 <p>

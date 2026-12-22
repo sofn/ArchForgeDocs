@@ -10,7 +10,7 @@ Two Spring Boot apps are built from one backend codebase, each with its own sa-t
 flowchart LR
   subgraph clients["Frontends"]
     A["ArchForgeAdmin<br/>Vue 3 · :8848"]
-    W["ArchForgeWeb<br/>React Router + BFF · :3000"]
+    W["ArchForgeWeb<br/>React SPA + Node BFF · :3000"]
   end
   subgraph backend["ArchForge — two Spring Boot apps"]
     SA["server-admin :8080<br/>B-end API · {code,message,data}"]
@@ -21,7 +21,7 @@ flowchart LR
   SPEC["ArchForge spec/<br/>openapi.yaml (generated) · enums.yaml"]
 
   A -->|"REST /api (vite proxy)"| SA
-  W -->|"REST + SSE"| SW
+  W -->|"BFF /api/proxy (REST)"| SW
   SA --> PG & RD
   SW --> PG & RD
   SA -. "generateOpenApi" .-> SPEC

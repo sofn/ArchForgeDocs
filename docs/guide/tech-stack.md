@@ -94,9 +94,10 @@ ArchForge adopts modern technologies with clear rationale for each choice.
 | Server Data | TanStack Query + `openapi-fetch` | 5.x | Caching, mutations & contract-typed HTTP client |
 | Tables | TanStack Table | 8.x | Reusable `<DataTable />` (sorting, search, column visibility) |
 | Forms | React Hook Form + Zod | 7.x / 4.x | Schema-validated forms & live Markdown studio |
-| Auth & BFF | Node 22 BFF + Sa-Token (`StpWebUtil`) | 1.46.0 | HttpOnly cookie auth (`/api/auth/*` + `/api/proxy/*`) + Nonce CSP |
+| Server | Node 22 `node:http` (zero runtime deps) | 22 | Serves the SPA and pre-compressed assets, `/healthz`, per-request `<head>` / 404 / sitemap, graceful shutdown |
+| Auth & BFF | Node BFF + Sa-Token (`StpWebUtil`) | 1.46.0 | HttpOnly cookie auth (`/api/auth/*` + `/api/proxy/*`), bounded upstream calls, Nonce CSP |
 | Markdown | react-markdown + remark-gfm + rehype-highlight | 10.x | Article content rendering & syntax highlighting |
-| Build & E2E | Vite 8 + Turborepo + Vitest + Playwright | Vite 8.x | Fast builds, unit tests & browser E2E |
+| Build & Test | Vite 8 + Turborepo + ESLint + Prettier + Vitest (coverage floors) + Playwright | Vite 8.x | Fast builds, typed lint, format gate, unit tests & production-server E2E |
 | Dev port | 3000 | -- | Talks to web API `:8081` via same-origin BFF |
 
 ## Deployment

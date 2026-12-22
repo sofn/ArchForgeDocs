@@ -94,9 +94,10 @@ ArchForge 采用现代技术，每项选择都有清晰的考量。
 | 服务端数据 | TanStack Query + `openapi-fetch` | 5.x | 缓存、变更失效与契约类型 HTTP 客户端 |
 | 数据表格 | TanStack Table | 8.x | 通用 `<DataTable />`（排序、筛选、列显隐） |
 | 表单 | React Hook Form + Zod | 7.x / 4.x | 强校验表单与 Markdown 写作台 |
-| 认证与 BFF | Node 22 BFF + Sa-Token（`StpWebUtil`） | 1.46.0 | HttpOnly Cookie 认证（`/api/auth/*` + `/api/proxy/*`）与 Nonce CSP |
+| 服务器 | Node 22 `node:http`（零运行时依赖） | 22 | 托管 SPA 与预压缩资源、`/healthz`、每页 `<head>` / 404 / sitemap、优雅退出 |
+| 认证与 BFF | Node BFF + Sa-Token（`StpWebUtil`） | 1.46.0 | HttpOnly Cookie 认证（`/api/auth/*` + `/api/proxy/*`）、受控上游调用、Nonce CSP |
 | Markdown | react-markdown + remark-gfm + rehype-highlight | 10.x | 文章排版渲染与语法高亮 |
-| 构建与测试 | Vite 8 + Turborepo + Vitest + Playwright | Vite 8.x | 秒级构建、单元测试与端到端测试 |
+| 构建与测试 | Vite 8 + Turborepo + ESLint + Prettier + Vitest（覆盖率下限）+ Playwright | Vite 8.x | 秒级构建、类型感知 lint、格式门禁、单元测试与生产服务器端到端测试 |
 | 开发端口 | 3000 | -- | 通过同源 BFF 请求 Web API `:8081` |
 
 ## 部署

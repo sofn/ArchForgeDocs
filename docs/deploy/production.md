@@ -21,11 +21,11 @@ A checklist and guide for deploying ArchForge to a production environment.
 | 13 | Set memory limits | Medium | JVM flags or Docker resource limits |
 | 14 | Set `CORS_ALLOWED_ORIGINS` | **Critical** | Explicit origins, no `*` — every profile except dev/test refuses to start otherwise |
 | 15 | Set `ALERT_WEBHOOK_URL` | High | Where Alertmanager delivers alerts (see [Observability](./observability.md)) |
-| 16 | Set `WEB_PUBLIC_URL` | High | Public URL of the C-end site (used by both `server-admin` and `server-web` for file/cover URLs, mails, and notifications) |
-| 17 | Set `TRUSTED_PROXIES` / `TRUSTED_PROXY_HOPS` | **Critical** | Reverse-proxy IPs/CIDRs for backend (`TRUSTED_PROXIES`) and proxy hop count for ArchForgeWeb Node BFF rate limiting (`TRUSTED_PROXY_HOPS`) |
+| 16 | Set `WEB_PUBLIC_URL` | High | Public URL of the C-end site (used by `server-admin` and `server-web` for file/cover URLs, mails, and notifications). Set it to `<site>/api/proxy` so files are served through the Node BFF proxy (it shares the per-client API rate limit; see [C-end Web](../guide/c-end-web.md#deployment)). Setting it to the site origin instead only works if the edge proxy also forwards `/web/file/` to `server-web` |
+| 17 | Set `TRUSTED_PROXIES` / `TRUSTED_PROXY_HOPS` | **Critical** | `TRUSTED_PROXIES`: backend reverse-proxy IPs/CIDRs — must include the BFF address so per-IP backend limits see real visitors. `TRUSTED_PROXY_HOPS`: ArchForgeWeb Node BFF hop count — `0` (default) trusts only the socket address; set `1` behind nginx or another single proxy. The all-in-one image defaults to `1`; set `2` when another proxy terminates TLS in front of the container |
 | 18 | Check duplicate `sys_user` rows before V29 | High | Flyway V29 enforces unique `username` and `email` (including soft-deleted rows) and stops naming any duplicates |
 | 19 | Container timezone (`TZ`) | Medium | Backend Dockerfiles default to `TZ=Asia/Shanghai` (override via compose `TZ` if needed) |
-| 20 | Webhook & CMS moderation settings | Medium | Send `REVALIDATE_SECRET` via `Authorization: Bearer` / `X-Revalidate-Secret` header; `arch-forge.cms.web-auto-publish` defaults to `false` (C-end posts enter `DRAFT`) |
+| 20 | `SITE_URL` & CMS moderation settings | Medium | Set `SITE_URL` so robots.txt, sitemap.xml and rss.xml link to the public site (defaults to the request origin); `arch-forge.cms.web-auto-publish` defaults to `false` (C-end posts enter `DRAFT`). `REVALIDATE_SECRET` and `/api/revalidate` no longer exist. |
 
 `docker-compose.prod.yml` refuses to start until `DB_PASSWORD`, `REDIS_PASSWORD`, `ARCH_FORGE_RSA_PRIVATE_KEY`, `CORS_ALLOWED_ORIGINS` and `WEB_PUBLIC_URL` are set (`scripts/prod/.env.example` lists them). A contract test keeps the compose files in step with every variable the prod/staging profiles require.
 

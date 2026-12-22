@@ -18,7 +18,7 @@ ArchForge 按「Agent 无需口口相传」来写。人和 Agent 读同一批文
 |------|----------------|
 | ArchForge | Java 25、Gradle、sa-token、双服务、Spotless。拥有契约：`spec/openapi.yaml` 由 `./gradlew generateOpenApi` 生成。 |
 | ArchForgeAdmin | Vue 3 管理端 `:8848`，`/api` → `:8080`。`{code,message,data}`。 |
-| ArchForgeWeb | React Router + shadcn/ui + Zustand + TanStack C 端 `:3000` → `:8081`（内置 Node HttpOnly BFF）。ProblemDetail。语言前缀 `/en` `/zh`。 |
+| ArchForgeWeb | React Router SPA + Node HttpOnly BFF `:3000` → `:8081`；门禁是 `pnpm verify`，分级用 `node apps/web/scripts/change-tier.mjs`。ProblemDetail。语言前缀 `/en` `/zh`。 |
 | ArchForgeDocs | 只有 VitePress。只描述，不发明 API。 |
 
 ## CLI 与 MCP

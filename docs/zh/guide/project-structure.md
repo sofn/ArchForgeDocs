@@ -88,8 +88,7 @@ ArchForgeAdmin/
 
 ## C 端（ArchForgeWeb）
 
-`apps/web` 下的 React Router v7 + Vite 8 + shadcn/ui 应用（Zustand、TanStack Query & Table、React Hook Form + Zod，内置 Node 22 HttpOnly BFF）。开发服务 `http://localhost:3000`，调用
-`http://localhost:8081`；它的 `src/types/schema.d.ts` 同样由契约生成。详见 [C 端 Web](./c-end-web.md)。
+`apps/web` 下的 React Router v7 + Vite 8 + shadcn/ui SPA（Zustand、TanStack Query & Table、React Hook Form + Zod），由自带的 Node 22 HttpOnly BFF 托管（`apps/web/src/server/`：Cookie、代理、Nonce CSP、每页 `<head>`/404/sitemap）。开发服务 `http://localhost:3000`，调用 `http://localhost:8081`；`src/types/schema.d.ts` 由契约生成，`pnpm verify` 是唯一门禁。详见 [C 端 Web](./c-end-web.md)。
 
 ## 模块依赖
 
