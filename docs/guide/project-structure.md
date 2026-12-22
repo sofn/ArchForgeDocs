@@ -90,9 +90,10 @@ ArchForgeAdmin/
 
 ## C-end (ArchForgeWeb)
 
-React Router v7 + Vite 8 + shadcn/ui application in `apps/web` (Zustand, TanStack Query & Table, React Hook Form + Zod, plus a built-in Node 22 HttpOnly BFF). Dev server `http://localhost:3000`, talking to
-`http://localhost:8081`; its `src/types/schema.d.ts` is generated from the contract as well. Details:
-[C-end Web](./c-end-web.md).
+React Router v7 + Vite 8 + shadcn/ui SPA in `apps/web` (Zustand, TanStack Query & Table, React Hook Form + Zod)
+served by its own Node 22 HttpOnly BFF (`apps/web/src/server/`: cookies, proxy, nonce CSP, per-page `<head>`/404/sitemap).
+Dev server `http://localhost:3000`, talking to `http://localhost:8081`; `src/types/schema.d.ts` is generated from the
+contract and `pnpm verify` is the single gate. Details: [C-end Web](./c-end-web.md).
 
 ## Module dependencies
 

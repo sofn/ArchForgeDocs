@@ -20,7 +20,7 @@ Version numbers move. yudao (RuoYi-Vue-Pro) already ships Spring Boot 4.1 + JDK 
 - **Spring Boot 4.2.0 + Java 25** — virtual threads; optional Liberica NIK Native Image (~100ms start)
 - **Sa-Token 1.46.0** — `StpAdminUtil` (`:8080`) and `StpWebUtil` (`:8081`); not Spring Security JWT
 - **Vue 3 + Vite 8** admin on `:8848` → `:8080`
-- **React Router 7 + Vite 8 + shadcn/ui C-end** (Zustand, TanStack Query/Table, RHF+Zod, Node HttpOnly BFF) on `:3000` → `:8081`
+- **React Router 7 + Vite 8 + shadcn/ui C-end SPA** served by its own Node 22 HttpOnly BFF (Zustand, TanStack Query/Table, RHF+Zod, server-rendered `<head>`/404/sitemap) on `:3000` → `:8081`
 - **Developer CLI** — `./archforge` from the backend root
 - **Flyway 12.11.0**, dynamic datasource, OpenTelemetry **1.68.0**
 - **Spring Modulith 2.1.0** — module boundaries and documentation tests

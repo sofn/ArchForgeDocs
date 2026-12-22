@@ -21,11 +21,11 @@ ArchForge 生产环境部署的检查清单与指南。
 | 13 | 设置内存限制 | 中 | JVM 参数或 Docker 资源限制 |
 | 14 | 设置 `CORS_ALLOWED_ORIGINS` | **关键** | 写明具体来源，不能用 `*`——除 dev/test 外的 profile 不配置就拒绝启动 |
 | 15 | 设置 `ALERT_WEBHOOK_URL` | 高 | Alertmanager 投递告警的地址（见[可观测性](./observability.md)） |
-| 16 | 设置 `WEB_PUBLIC_URL` | 高 | C 端站点公网地址（`server-admin` 与 `server-web` 均依赖它生成封面/文件 URL、邮件与通知链接） |
-| 17 | 设置 `TRUSTED_PROXIES` / `TRUSTED_PROXY_HOPS` | **关键** | 后端反向代理 IP/CIDR（`TRUSTED_PROXIES`）与 ArchForgeWeb Node BFF 限流代理跳数（`TRUSTED_PROXY_HOPS`） |
+| 16 | 设置 `WEB_PUBLIC_URL` | 高 | C 端站点公网地址（`server-admin` 与 `server-web` 均依赖它生成封面/文件 URL、邮件与通知链接）。如需经 Node BFF 代理下载文件，设为 `<site>/api/proxy`（与 API 共用每客户端限流；见 [C 端 Web](../guide/c-end-web.md)） |
+| 17 | 设置 `TRUSTED_PROXIES` / `TRUSTED_PROXY_HOPS` | **关键** | `TRUSTED_PROXIES`：后端反向代理 IP/CIDR，必须包含 BFF 地址，后端按 IP 限流才能看到真实访客。`TRUSTED_PROXY_HOPS`：ArchForgeWeb Node BFF 代理跳数——`0`（默认）只信任 socket 地址；nginx 或单层代理后设为 `1` |
 | 18 | 升级 V29 前排查 `sys_user` 重复项 | 高 | Flyway V29 对 `username` / `email` 建立唯一索引（含已软删除行），若存在重复会中止迁移并列出重复项 |
 | 19 | 容器时区（`TZ`） | 中 | 后端 Dockerfile 默认设置 `TZ=Asia/Shanghai`（可通过 compose 环境变量覆盖） |
-| 20 | Webhook 与 CMS 投稿策略 | 中 | `/api/revalidate` 改为请求头（`Authorization: Bearer` / `X-Revalidate-Secret`）鉴权；`arch-forge.cms.web-auto-publish` 默认 `false`（C 端投稿先存草稿） |
+| 20 | `SITE_URL` 与 CMS 投稿策略 | 中 | 设置 `SITE_URL`，让 robots.txt、sitemap.xml、rss.xml 链接指向公网站点（默认取请求 origin）；`arch-forge.cms.web-auto-publish` 默认 `false`（C 端投稿先存草稿）。`REVALIDATE_SECRET` 与 `/api/revalidate` 已不存在。 |
 
 `docker-compose.prod.yml` 在 `DB_PASSWORD`、`REDIS_PASSWORD`、`ARCH_FORGE_RSA_PRIVATE_KEY`、`CORS_ALLOWED_ORIGINS`、`WEB_PUBLIC_URL` 设齐之前拒绝启动（`scripts/prod/.env.example` 列出了它们）。有一条契约测试保证 compose 文件覆盖 prod/staging profile 要求的每个变量。
 

@@ -2,6 +2,13 @@
 
 Manual changelog for the documentation site. Data as of **2026-12**.
 
+## 2026-12 — ArchForgeWeb: React SPA behind a Node BFF
+
+- **Architecture (ADR-0018)**: ArchForgeWeb is a React Router SPA served by its own Node 22 BFF. The server writes each public page's `<head>` (title, description, canonical, hreflang, Open Graph, JSON-LD), returns real 404 statuses for missing articles/unknown paths, and builds a full sitemap; article bodies remain client-rendered.
+- **Hardening**: fixed the dev CSP nonce mismatch; added 404/compression/`/healthz`/graceful shutdown; made the client address unforgeable (`TRUSTED_PROXY_HOPS=0` trusts only the socket), bounded every upstream call with a timeout and `X-Forwarded-For`, capped login/register bodies at 64 KB, removed `/api/revalidate`, loaded `.env.local` on the server, and stopped rewriting applied migrations (codegen, ArchForge).
+- **Gates & context**: `pnpm verify [--e2e] [--contract] [--audit] [--json]` is the single gate; ESLint enforces typed promise/security/import rules; Vitest coverage floors; Playwright runs against the production server; CODEOWNERS + `change-tier.mjs` + `repo-context.test.ts` guard the context; Prettier is a gate; CI runs verify, builds/tests the image and pins Actions by SHA.
+- **Cross-repo**: `repos.yaml`, `frontend-page-dev`, `archforge build --allinone` (stages `dist` + `dist-server` + `package.json`, s6 service `web`), deployment variables (`API_BASE_URL`, `SITE_URL`, `WEB_PUBLIC_URL=<site>/api/proxy`), and ADR-0018 in ArchForge.
+
 ## 2026-12 — Spring Boot 4.2, full-repo audit remediation, Next.js 16.5 & admin fixes
 
 - **Platform upgrades**: backend upgraded to **Spring Boot 4.2.0**, Gradle 9.9.3, Sa-Token 1.46.0, Flyway 12.11.0, OpenTelemetry 1.68.0, JUnit 6.1.3, Spock 2.5, Testcontainers 2.0.5; Boot version converged into a single `gradle.properties` entry. Error Prone 2.53.0 re-enabled `UnusedVariable` across the workspace.
