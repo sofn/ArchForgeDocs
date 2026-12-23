@@ -65,7 +65,9 @@ With the `dev` profile the database comes with three demo accounts (password: th
 | `demo.dev` | R&D | Only self | Their own 4 tasks |
 | `demo.market` | Marketing | Only self | Their own 4 tasks |
 
-Log in as each and open **Task Management**. Set `ARCH_FORGE_DEMO_DATA=false` to start without demo rows.
+Log in as each and open **Task Management**. Their passwords are copied from `admin` once when demo data is
+installed and do **not** follow later `admin` password changes; set `ARCH_FORGE_DEMO_DATA=false` on shared hosts
+or disable these accounts.
 
 ## Related Pages
 

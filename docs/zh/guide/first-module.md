@@ -65,7 +65,8 @@ archforge-module-task/src/main/java/com/lesofn/archforge/task/
 | `demo.dev` | 研发部门 | 仅本人 | 自己的 4 条 |
 | `demo.market` | 市场部门 | 仅本人 | 自己的 4 条 |
 
-分别登录后打开**任务管理**对比。设置 `ARCH_FORGE_DEMO_DATA=false` 可以不带演示数据启动。
+分别登录后打开**任务管理**对比。这三个账号的密码只在安装演示数据时从 `admin` 复制一次，之后修改 `admin` 密码
+不会同步给它们；共享机器上请设 `ARCH_FORGE_DEMO_DATA=false` 或停用这些账号。
 
 ## 相关页面
 

@@ -21,7 +21,7 @@ The status changes only through methods on `CmsArticle` (`publish()`, `offline()
 |------|----------|------------|
 | Ask for a one-time token | `GET /web/idempotent/token` | — |
 | Submit | `POST /web/articles` with `X-Idempotent-Token` | `@Idempotent(type = TOKEN)`: the token is spent once, so a retry cannot post twice. `@RateLimit` caps a user at 5 a minute |
-| Change or delete what is not published yet | `PUT /web/articles/{id}`, `DELETE /web/articles/{id}` | The body carries `version`. Someone else's article reads as "not found"; the address (slug) never changes |
+| Change or delete what is not published yet | `PUT /web/user/articles/{id}`, `DELETE /web/user/articles/{id}` | The body carries `version`. Someone else's article reads as "not found"; the address (slug) never changes |
 
 Article HTML is sanitised on the server before it is stored.
 
@@ -29,7 +29,7 @@ Article HTML is sanitised on the server before it is stored.
 
 | Action | Endpoint | Note |
 |--------|----------|------|
-| Publish | `POST /admin/cms/article/{id}/publish` | A draft or an offline article |
+| Publish | `POST /admin/cms/article/{id}/publish` | Carries `version`; a stale one answers `ARTICLE_VERSION_CONFLICT` |
 | Send back | `POST /admin/cms/article/{id}/reject` | The reason is required and is shown to the author. Editing a rejected article returns it to draft |
 | Take offline | `POST /admin/cms/article/{id}/offline` | |
 | Edit | `PUT /admin/cms/article/update` | Carries `version`; a stale one answers `ARTICLE_VERSION_CONFLICT` |
@@ -38,9 +38,9 @@ Reject and schedule use the `cms:article:publish` permission: whoever may publis
 
 ## 3. Publish at a set time
 
-`POST /admin/cms/article/{id}/schedule` with `{ "publishAt": "2026-12-24 09:00:00" }` (a time in the future; `null` cancels). A draft with a planned time is still a draft — there is no extra status.
+`POST /admin/cms/article/{id}/schedule` with `{ "publishAt": "2026-12-24 09:00:00" }` (server time `Asia/Shanghai`; a time in the future; `null` cancels). A draft with a planned time is still a draft — there is no extra status. If the author edits it, the planned time is cleared and it must be reviewed again.
 
-The job `cms-publish-due` runs every minute and publishes what is due. It calls the bean `cmsScheduledPublishJob`, which is on the scheduler allowlist by default (`arch-forge.scheduler.allowed-job-beans`). db-scheduler runs one execution on one node, so no lock is needed. See [Scheduled Jobs](/modules/scheduler).
+The job `cms-publish-due` runs every five minutes and publishes what is due (a log-retention policy for `sys_job_log` is still a TODO). It calls the bean `cmsScheduledPublishJob`, which is on the scheduler allowlist by default (`arch-forge.scheduler.allowed-job-beans`). db-scheduler runs one execution on one node, so no lock is needed. See [Scheduled Jobs](/modules/scheduler).
 
 ## 4. Read — `server-web`
 

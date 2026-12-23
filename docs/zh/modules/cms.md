@@ -21,7 +21,7 @@ CMS 示例是一条贯穿两个应用的业务线：作者在 C 端投稿，审�
 |------|------|------------|
 | 申请一次性 Token | `GET /web/idempotent/token` | — |
 | 投稿 | `POST /web/articles`，带请求头 `X-Idempotent-Token` | `@Idempotent(type = TOKEN)`：Token 只能用一次，重试不会产生第二篇。`@RateLimit` 限制每人每分钟 5 次 |
-| 修改或删除还没发布的文章 | `PUT /web/articles/{id}`、`DELETE /web/articles/{id}` | 请求体带 `version`。别人的文章等同"不存在"；地址（slug）不会变 |
+| 修改或删除还没发布的文章 | `PUT /web/user/articles/{id}`、`DELETE /web/user/articles/{id}` | 请求体带 `version`。别人的文章等同"不存在"；地址（slug）不会变 |
 
 文章的 HTML 在入库前由服务端清理。
 
@@ -29,7 +29,7 @@ CMS 示例是一条贯穿两个应用的业务线：作者在 C 端投稿，审�
 
 | 操作 | 接口 | 说明 |
 |------|------|------|
-| 发布 | `POST /admin/cms/article/{id}/publish` | 草稿或已下线的文章 |
+| 发布 | `POST /admin/cms/article/{id}/publish` | 请求体带 `version`；版本过期返回 `ARTICLE_VERSION_CONFLICT` |
 | 退回 | `POST /admin/cms/article/{id}/reject` | 原因必填，会显示给作者。被退回的文章一经修改就回到草稿 |
 | 下线 | `POST /admin/cms/article/{id}/offline` | |
 | 修改 | `PUT /admin/cms/article/update` | 带 `version`；过期的版本返回 `ARTICLE_VERSION_CONFLICT` |
@@ -38,9 +38,9 @@ CMS 示例是一条贯穿两个应用的业务线：作者在 C 端投稿，审�
 
 ## 三、定时发布
 
-`POST /admin/cms/article/{id}/schedule`，请求体 `{ "publishAt": "2026-12-24 09:00:00" }`（必须晚于现在；`null` 表示取消）。设了时间的草稿仍然是草稿，没有额外的状态。
+`POST /admin/cms/article/{id}/schedule`，请求体 `{ "publishAt": "2026-12-24 09:00:00" }`（按服务器时间 `Asia/Shanghai`，必须晚于现在；`null` 表示取消）。设了时间的草稿仍然是草稿，没有额外的状态；作者一改，定时就取消，需要重新审核。
 
-定时任务 `cms-publish-due` 每分钟执行一次，把到点的草稿发布出去。它调用的 bean 是 `cmsScheduledPublishJob`，默认就在调度白名单里（`arch-forge.scheduler.allowed-job-beans`）。db-scheduler 保证一次触发只在一个节点执行，所以不需要加锁。见[定时任务](/zh/modules/scheduler)。
+定时任务 `cms-publish-due` 每五分钟执行一次，把到点的草稿发布出去（`sys_job_log` 的保留期仍是待办）。它调用的 bean 是 `cmsScheduledPublishJob`，默认就在调度白名单里（`arch-forge.scheduler.allowed-job-beans`）。db-scheduler 保证一次触发只在一个节点执行，所以不需要加锁。见[定时任务](/zh/modules/scheduler)。
 
 ## 四、被读到（`server-web`）
 
