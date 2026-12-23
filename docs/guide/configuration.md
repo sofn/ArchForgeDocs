@@ -118,15 +118,15 @@ ArchForge uses `dynamic-datasource-spring-boot4-starter` for multi-datasource su
 spring:
   datasource:
     dynamic:
-      primary: user_master
+      primary: master
       strict: false
       datasource:
-        user_master:
+        master:
           driver-class-name: org.postgresql.Driver
           url: jdbc:postgresql://${TESTCONTAINERS_PG_HOST}:${TESTCONTAINERS_PG_PORT}/archforge
           username: archforge
           password: archforge
-        user_slave:
+        slave:
           driver-class-name: org.postgresql.Driver
           url: jdbc:postgresql://${TESTCONTAINERS_PG_HOST}:${TESTCONTAINERS_PG_PORT}/archforge
           username: archforge
@@ -143,22 +143,22 @@ In dev mode, Testcontainers automatically starts PostgreSQL and injects the conn
 spring:
   datasource:
     dynamic:
-      primary: user_master
+      primary: master
       strict: false
       datasource:
-        user_master:
+        master:
           driver-class-name: org.postgresql.Driver
           url: jdbc:postgresql://master-host:5432/archforge
           username: ${DB_USERNAME}
           password: ${DB_PASSWORD}
-        user_slave:
+        slave:
           driver-class-name: org.postgresql.Driver
           url: jdbc:postgresql://slave-host:5432/archforge
           username: ${DB_USERNAME}
           password: ${DB_PASSWORD}
 ```
 
-Use `@DS("group_name")` annotation for explicit datasource routing in service methods.
+The names are fixed: the primary is `master`, the optional read replica is `slave`. Put `@DS("slave")` on a controller method to read from the replica — only for reads that tolerate replication lag (`GET /web/articles` and `GET /web/categories` do). With `strict: false` the call falls back to the primary when no `slave` is configured.
 
 ## Flyway Configuration
 

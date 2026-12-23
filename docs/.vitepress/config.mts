@@ -22,6 +22,7 @@ const guideSidebarEN = [
     text: 'Development',
     items: [
       { text: 'Local Setup', link: '/guide/local-setup' },
+      { text: 'Your First Module', link: '/guide/first-module' },
       { text: 'Configuration', link: '/guide/configuration' },
       { text: 'Database Migration', link: '/guide/database-migration' },
       { text: 'Dependency Management', link: '/guide/dependency-management' },
@@ -47,6 +48,7 @@ const modulesSidebarEN = [
       { text: 'Scheduled Jobs (db-scheduler)', link: '/modules/scheduler' },
       { text: 'Meta Table', link: '/modules/meta-table' },
       { text: 'Dashboard', link: '/modules/dashboard' },
+      { text: 'CMS (example)', link: '/modules/cms' },
       { text: 'ChatAI', link: '/modules/chatai' },
     ]
   },
@@ -92,6 +94,7 @@ const guideSidebarZH = [
     text: '开发指南',
     items: [
       { text: '本地开发', link: '/zh/guide/local-setup' },
+      { text: '写第一个模块', link: '/zh/guide/first-module' },
       { text: '配置管理', link: '/zh/guide/configuration' },
       { text: '数据库迁移', link: '/zh/guide/database-migration' },
       { text: '依赖管理', link: '/zh/guide/dependency-management' },
@@ -117,6 +120,7 @@ const modulesSidebarZH = [
       { text: '定时任务（db-scheduler）', link: '/zh/modules/scheduler' },
       { text: '元表格', link: '/zh/modules/meta-table' },
       { text: '仪表盘', link: '/zh/modules/dashboard' },
+      { text: 'CMS（示例）', link: '/zh/modules/cms' },
       { text: 'ChatAI', link: '/zh/modules/chatai' },
     ]
   },

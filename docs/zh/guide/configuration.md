@@ -118,15 +118,15 @@ ArchForge 使用 `dynamic-datasource-spring-boot4-starter` 实现多数据源支
 spring:
   datasource:
     dynamic:
-      primary: user_master
+      primary: master
       strict: false
       datasource:
-        user_master:
+        master:
           driver-class-name: org.postgresql.Driver
           url: jdbc:postgresql://${TESTCONTAINERS_PG_HOST}:${TESTCONTAINERS_PG_PORT}/archforge
           username: archforge
           password: archforge
-        user_slave:
+        slave:
           driver-class-name: org.postgresql.Driver
           url: jdbc:postgresql://${TESTCONTAINERS_PG_HOST}:${TESTCONTAINERS_PG_PORT}/archforge
           username: archforge
@@ -143,22 +143,22 @@ spring:
 spring:
   datasource:
     dynamic:
-      primary: user_master
+      primary: master
       strict: false
       datasource:
-        user_master:
+        master:
           driver-class-name: org.postgresql.Driver
           url: jdbc:postgresql://master-host:5432/archforge
           username: ${DB_USERNAME}
           password: ${DB_PASSWORD}
-        user_slave:
+        slave:
           driver-class-name: org.postgresql.Driver
           url: jdbc:postgresql://slave-host:5432/archforge
           username: ${DB_USERNAME}
           password: ${DB_PASSWORD}
 ```
 
-在 Service 方法中使用 `@DS("group_name")` 注解进行显式数据源路由。
+名字是固定的：主库叫 `master`，可选的只读从库叫 `slave`。在控制器方法上加 `@DS("slave")` 就从从库读——只用于能容忍复制延迟的读（`GET /web/articles` 和 `GET /web/categories` 就是这样）。`strict: false` 时，没有配置 `slave` 会回落到主库。
 
 ## Flyway 配置
 
