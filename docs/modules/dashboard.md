@@ -9,7 +9,7 @@ Admin Welcome (`src/views/welcome/index.vue`) reads live APIs instead of static 
 | GET | `/admin/dashboard/metrics` | Counts: users, articles, meta tables, tasks |
 | GET | `/admin/dashboard/trends?days=7` | Time series for the last N days |
 | GET | `/admin/dashboard/recent-activities` | Recent article activity |
-| GET | `/admin/dashboard/todo` | Drafts / unpublished / open items |
+| GET | `/admin/dashboard/todo` | Articles waiting for review, and the caller's own open tasks |
 
 Success envelope: `{ code, message, data }` with `code === 0`.
 
@@ -27,13 +27,13 @@ Typical `data`:
   "userCount": 12,
   "articleCount": 40,
   "metaTableCount": 3,
-  "taskCount": 0
+  "taskCount": 10
 }
 ```
 
-`taskCount` is always `0` for now — no task source is wired into the dashboard yet.
+`taskCount` is the number of tasks that are not deleted (from `TaskStats` in the task module).
 
-`trends` accepts `days` (default 7). The Welcome page charts that series.
+`trends` accepts `days` (default 7, at most 31). Each point is the cumulative count at the end of that day. The Welcome page charts that series.
 
 ## UI
 

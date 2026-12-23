@@ -75,14 +75,14 @@ spring:
       ddl-auto: validate         # Flyway manages DDL
   datasource:
     dynamic:
-      primary: user_master
+      primary: master
       datasource:
-        user_master:
+        master:
           driver-class-name: org.postgresql.Driver
           url: jdbc:postgresql://master:5432/archforge
           username: ${DB_USERNAME}
           password: ${DB_PASSWORD}
-        user_slave:
+        slave:
           driver-class-name: org.postgresql.Driver
           url: jdbc:postgresql://slave:5432/archforge
           username: ${DB_USERNAME}
@@ -151,7 +151,7 @@ psql -h <master-host> -U archforge -c \
 
 ### Master/Slave Replication
 
-For read/write split with `dynamic-datasource`, set up PostgreSQL streaming replication between master and slave instances. ArchForge routes queries automatically via the `@DS` annotation and datasource groups configured in `application-prod.yaml`.
+For read/write split with `dynamic-datasource`, set up PostgreSQL streaming replication between master and slave instances. Nothing is routed automatically: only endpoints that carry `@DS("slave")` read from the replica (the public article list and the category list do), and they fall back to the primary when no `slave` data source is configured in `application-prod.yaml`.
 
 Refer to the [PostgreSQL Replication Documentation](https://www.postgresql.org/docs/17/high-availability.html) for detailed setup instructions.
 

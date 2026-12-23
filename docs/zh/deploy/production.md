@@ -75,14 +75,14 @@ spring:
       ddl-auto: validate         # Flyway manages DDL
   datasource:
     dynamic:
-      primary: user_master
+      primary: master
       datasource:
-        user_master:
+        master:
           driver-class-name: org.postgresql.Driver
           url: jdbc:postgresql://master:5432/archforge
           username: ${DB_USERNAME}
           password: ${DB_PASSWORD}
-        user_slave:
+        slave:
           driver-class-name: org.postgresql.Driver
           url: jdbc:postgresql://slave:5432/archforge
           username: ${DB_USERNAME}
@@ -151,7 +151,7 @@ psql -h <master-host> -U archforge -c \
 
 ### 主从复制
 
-使用 `dynamic-datasource` 进行读写分离时，需要在主库和从库实例之间搭建 PostgreSQL 流复制。ArchForge 通过 `@DS` 注解和 `application-prod.yaml` 中配置的数据源组自动路由查询。
+使用 `dynamic-datasource` 进行读写分离时，需要在主库和从库实例之间搭建 PostgreSQL 流复制。不会自动路由：只有带 `@DS("slave")` 的接口才从从库读（公开的文章列表和分类列表是这样），`application-prod.yaml` 里没有配置 `slave` 数据源时它们回落到主库。
 
 详细搭建说明请参考 [PostgreSQL 复制文档](https://www.postgresql.org/docs/17/high-availability.html)。
 

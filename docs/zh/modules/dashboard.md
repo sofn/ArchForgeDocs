@@ -9,7 +9,7 @@
 | GET | `/admin/dashboard/metrics` | 数量：用户、文章、元表格、任务 |
 | GET | `/admin/dashboard/trends?days=7` | 近 N 天的时间序列 |
 | GET | `/admin/dashboard/recent-activities` | 最近的文章动态 |
-| GET | `/admin/dashboard/todo` | 草稿 / 未发布 / 待办 |
+| GET | `/admin/dashboard/todo` | 待审核的文章数、当前用户未完成的任务数 |
 
 成功信封：`{ code, message, data }`，`code === 0`。
 
@@ -27,13 +27,13 @@ curl -H "Authorization: Bearer $TOKEN" \
   "userCount": 12,
   "articleCount": 40,
   "metaTableCount": 3,
-  "taskCount": 0
+  "taskCount": 10
 }
 ```
 
-`taskCount` 目前恒为 `0`——仪表盘还没有接入任务数据源。
+`taskCount` 是未删除的任务数（来自 task 模块的 `TaskStats`）。
 
-`trends` 接受 `days`（默认 7），Welcome 页面用它画图。
+`trends` 接受 `days`（默认 7，最多 31）。每个点是那一天结束时的累计数，Welcome 页面用它画图。
 
 ## 界面
 
