@@ -75,4 +75,13 @@ cd ArchForge
 FILE_STORAGE_TYPE=local ./gradlew :archforge-server-admin:bootRun
 ```
 
-默认管理员 `admin / admin123`（`dev` 开验证码）。目前没有公开托管 Demo，请本地或 Docker Compose 启动。
+本地默认管理员 `admin / admin123`（`dev` 开验证码）。
+
+## 体验公开演示站
+
+- [C 端演示站](https://demo.lesofn.com)
+- [管理台演示站](https://admin-demo.lesofn.com)
+
+公开账号：`demo`、`demo.lead`、`demo.dev`、`demo.market`，密码均为 `demo123`。数据每天重置，共享账号的权限、账号设置和上传受到限制。
+
+查看[路线图](/zh/guide/roadmap)，通过 [GitHub issue](https://github.com/sofn/ArchForge/issues/new/choose) 反馈问题。
