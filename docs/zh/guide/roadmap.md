@@ -1,6 +1,6 @@
 # 路线图
 
-更新于 **2026-12-31**。本页区分已合入可用的能力、**已在开放 PR 中实现但仍在等待 owner 审阅与合入**的能力，以及后续计划。后端路线图 #22–#28 已汇总为 [ArchForge #30](https://github.com/sofn/ArchForge/pull/30)。开放 PR 中的内容尚未合入 `main`，也尚未部署到公开演示站。
+更新于 **2027-01-01**。本页区分已合入可用的能力、**已在开放 PR 中实现但仍在等待 owner 审阅与合入**的能力，以及后续计划。后端路线图 #22–#28 已汇总为 [ArchForge #30](https://github.com/sofn/ArchForge/pull/30)。开放 PR 中的内容尚未合入 `main`，也尚未部署到公开演示站。
 
 ## 现在可用
 
@@ -41,8 +41,9 @@ ArchForge 已提供管理端和 C 端、生成的 OpenAPI 契约、数据权限�
 
 已在开放的 [ArchForge #30](https://github.com/sofn/ArchForge/pull/30)、[ArchForgeAdmin #7](https://github.com/sofn/ArchForgeAdmin/pull/7) 和 [ArchForgeWeb #25](https://github.com/sofn/ArchForgeWeb/pull/25) 中实现，等待 owner 合入：
 
-- 首次登录或管理员重置后的强制改密（另支持可选密码过期），两个 realm 服务端同时强制；改密成功撤销全部会话。新密码与当前密码相同会被拒绝。
+- 管理员创建的账号和管理员重置后的账号强制改密（另支持可选密码过期），两个 realm 服务端同时强制；邮箱验证后的自助注册直接建立本人选择的密码。改密成功撤销全部会话，新密码与当前密码相同会被拒绝。
 - 可选管理台 TOTP：独立密钥加密存储、限流挑战验证、一次性恢复码、防重放，以及绑定/解绑/恢复码轮换时撤销会话。Admin 界面将受限会话引导至改密页，并提供 TOTP 登录和账号安全设置页；公开演示站共享账号在网关层继续禁止 TOTP/安全写操作。
+- 错误的第二步验证码跨挑战和 IP 计入账号锁定；有权限的管理员可通过恢复接口清除丢失的 TOTP 因子并撤销两个 realm 的会话，公开演示站共享账号不能调用该接口。
 - 增量转发上游 SSE 模型输出并支持取消（Admin 端 `AbortSignal`），只保存明确完成的完整回复。
 - 按能力决策移除未使用的接口签名与通用 AES 工具（ADR-0025）；部门范围字段正名为 `departmentColumn`（旧 `tenantColumn` 输入按只写兼容保留，同时给出不同值会被拒绝，物理列名不变）。
 

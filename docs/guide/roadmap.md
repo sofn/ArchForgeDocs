@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated **2026-12-31**. This page distinguishes what is merged and available now from work implemented in **open pull requests awaiting owner review and merge**, and from later plans. Backend roadmap PRs #22–#28 are consolidated into [ArchForge #30](https://github.com/sofn/ArchForge/pull/30). Items listed under open pull requests are not merged into `main` and are not yet deployed to the public demo sites.
+Updated **2027-01-01**. This page distinguishes what is merged and available now from work implemented in **open pull requests awaiting owner review and merge**, and from later plans. Backend roadmap PRs #22–#28 are consolidated into [ArchForge #30](https://github.com/sofn/ArchForge/pull/30). Items listed under open pull requests are not merged into `main` and are not yet deployed to the public demo sites.
 
 ## Available now
 
@@ -41,8 +41,9 @@ In the Demo PR series ([ArchForgeDemo #1](https://github.com/sofn/ArchForgeDemo/
 
 Implemented in open review PRs: [ArchForge #30](https://github.com/sofn/ArchForge/pull/30), [ArchForgeAdmin #7](https://github.com/sofn/ArchForgeAdmin/pull/7), and [ArchForgeWeb #25](https://github.com/sofn/ArchForgeWeb/pull/25). These changes await owner merge:
 
-- Password changes required on first login or after an administrator reset (plus opt-in password expiry), enforced server-side on both realms; successful change revokes all sessions. A one-time password change itself is rejected when the new password equals the current password.
+- Administrator-created accounts and administrator resets require a password change (plus opt-in password expiry), enforced server-side on both realms; verified self-registration establishes the owner-selected password immediately. Successful change revokes all sessions; reusing the current password is rejected.
 - Optional admin TOTP with encrypted secret storage, rate-limited challenge verification, one-time recovery codes, replay protection, and session revocation on binding/unbinding/recovery-code changes. Admin UI guides restricted sessions to password change and supports TOTP login and account settings. Shared accounts on public demos stay blocked from TOTP/security writes at the gateway.
+- Invalid second factors count toward account lockout across challenges and IPs. The permission-gated administrator recovery API clears lost TOTP factors and revokes both realms; shared demo accounts cannot invoke it.
 - Incremental upstream SSE streaming with client cancellation (`AbortSignal` in Admin) and saving only explicitly completed model turns.
 - Unused API-signing and generic AES helpers removed by capability decision (ADR-0025); the department scope field is named `departmentColumn` (legacy `tenantColumn` input accepted as write-only, conflicting values rejected, physical column unchanged).
 
