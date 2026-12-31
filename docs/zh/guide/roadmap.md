@@ -25,7 +25,7 @@ ArchForge 已提供管理端和 C 端、生成的 OpenAPI 契约、数据权限�
 
 ## 然后推进可度量的 Agent 协作与生产元表格（PR 审阅中）
 
-已在 [ArchForge #25](https://github.com/sofn/ArchForge/pull/25) 及后续审阅分支中实现，等待 owner 合入：
+已在 [ArchForge #25](https://github.com/sofn/ArchForge/pull/25) 及 [ArchForgeAdmin #7](https://github.com/sofn/ArchForgeAdmin/pull/7) 中实现，等待 owner 合入：
 
 - 生成模块与 task 样板的查询工具和公共分页契约对齐；MCP 与 CLI 的生成/迁移默认预览，明确 apply 才执行；清单指纹保护刷新时已修改文件不被覆盖。
 - 三个固定 Agent 基准任务已在隔离工作树中用采集脚本实际运行。记录结果逐字保留首次门禁与最终门禁结论及实测耗时（包括失败与模型服务中断）；未测得的人工修改行数和模型字段保持未测量，不做估算。基准临时提交不对外发布。
@@ -39,7 +39,7 @@ ArchForge 已提供管理端和 C 端、生成的 OpenAPI 契约、数据权限�
 
 ## 账号安全与 AI 对话
 
-已在开放审阅分支中实现（[ArchForge #26](https://github.com/sofn/ArchForge/pull/26)、[#27](https://github.com/sofn/ArchForge/pull/27)、[#28](https://github.com/sofn/ArchForge/pull/28) 后端栈和对应 Admin/Web 审阅 PR 如 [ArchForgeWeb #25](https://github.com/sofn/ArchForgeWeb/pull/25)），等待 owner 合入：
+已在开放的 [ArchForge #26](https://github.com/sofn/ArchForge/pull/26)、[#27](https://github.com/sofn/ArchForge/pull/27)、[#28](https://github.com/sofn/ArchForge/pull/28)、[ArchForgeAdmin #7](https://github.com/sofn/ArchForgeAdmin/pull/7) 和 [ArchForgeWeb #25](https://github.com/sofn/ArchForgeWeb/pull/25) 中实现，等待 owner 合入：
 
 - 首次登录或管理员重置后的强制改密（另支持可选密码过期），两个 realm 服务端同时强制；改密成功撤销全部会话。新密码与当前密码相同会被拒绝。
 - 可选管理台 TOTP：独立密钥加密存储、限流挑战验证、一次性恢复码、防重放，以及绑定/解绑/恢复码轮换时撤销会话。Admin 界面将受限会话引导至改密页，并提供 TOTP 登录和账号安全设置页；公开演示站共享账号在网关层继续禁止 TOTP/安全写操作。

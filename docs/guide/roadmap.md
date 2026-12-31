@@ -25,7 +25,7 @@ Publish the platform BOM and reusable modules to Maven Central, provide versione
 
 ## Then: measurable agent work and production meta tables (in review PRs)
 
-Implemented in [ArchForge #25](https://github.com/sofn/ArchForge/pull/25) and the follow-up review branches; awaiting owner merge:
+Implemented in [ArchForge #25](https://github.com/sofn/ArchForge/pull/25) and [ArchForgeAdmin #7](https://github.com/sofn/ArchForgeAdmin/pull/7); awaiting owner merge:
 
 - Generated modules aligned with the task reference (query helpers and shared pagination contract); MCP and CLI generation/migration preview by default and require explicit apply; manifest fingerprints protect edited files on refresh.
 - Three fixed agent benchmark tasks ran in isolated worktrees with the collector script. Recorded results preserve each first-gate and final-gate verdict and measured elapsed time verbatim (including failures and provider interruptions); unmeasured human-edit and model fields are left unmeasured rather than estimated. Scratch benchmark commits are not published.
@@ -39,7 +39,7 @@ In the Demo PR series ([ArchForgeDemo #1](https://github.com/sofn/ArchForgeDemo/
 
 ## Account safety and AI chat
 
-Implemented in open review branches ([ArchForge #26](https://github.com/sofn/ArchForge/pull/26), [#27](https://github.com/sofn/ArchForge/pull/27), [#28](https://github.com/sofn/ArchForge/pull/28) and matching Admin/Web review PRs such as [ArchForgeWeb #25](https://github.com/sofn/ArchForgeWeb/pull/25); awaiting owner merge):
+Implemented in open review PRs: [ArchForge #26](https://github.com/sofn/ArchForge/pull/26), [#27](https://github.com/sofn/ArchForge/pull/27), [#28](https://github.com/sofn/ArchForge/pull/28), [ArchForgeAdmin #7](https://github.com/sofn/ArchForgeAdmin/pull/7), and [ArchForgeWeb #25](https://github.com/sofn/ArchForgeWeb/pull/25). These changes await owner merge:
 
 - Password changes required on first login or after an administrator reset (plus opt-in password expiry), enforced server-side on both realms; successful change revokes all sessions. A one-time password change itself is rejected when the new password equals the current password.
 - Optional admin TOTP with encrypted secret storage, rate-limited challenge verification, one-time recovery codes, replay protection, and session revocation on binding/unbinding/recovery-code changes. Admin UI guides restricted sessions to password change and supports TOTP login and account settings. Shared accounts on public demos stay blocked from TOTP/security writes at the gateway.
