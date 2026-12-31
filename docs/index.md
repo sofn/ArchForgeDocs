@@ -76,4 +76,13 @@ cd ArchForge
 FILE_STORAGE_TYPE=local ./gradlew :archforge-server-admin:bootRun
 ```
 
-Admin default login is `admin / admin123` (captcha on in `dev`). There is no hosted public demo yet — run the stack locally or with Docker Compose.
+Admin default local login is `admin / admin123` (captcha on in `dev`).
+
+## Try the public demo
+
+- [Web demo](https://demo.lesofn.com)
+- [Admin demo](https://admin-demo.lesofn.com)
+
+Public accounts: `demo`, `demo.lead`, `demo.dev`, and `demo.market`. Password: `demo123`. Data resets daily; shared accounts have limited permissions and restricted account settings and uploads.
+
+See the [roadmap](/guide/roadmap) for planned improvements and [report feedback on GitHub](https://github.com/sofn/ArchForge/issues/new/choose).

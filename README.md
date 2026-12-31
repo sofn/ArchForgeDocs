@@ -3,7 +3,7 @@
 [![Deploy](https://github.com/sofn/ArchForgeDocs/actions/workflows/deploy.yml/badge.svg)](https://github.com/sofn/ArchForgeDocs/actions/workflows/deploy.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
-VitePress documentation for the **ArchForge five-repo platform**. Site: [https://archforge.lesofn.com](https://archforge.lesofn.com). [中文](./README.zh-CN.md)
+VitePress documentation for the **ArchForge platform**: four core repositories and a separate demo deployment repository. Site: [https://archforge.lesofn.com](https://archforge.lesofn.com). [中文](./README.zh-CN.md)
 
 Sibling repositories (clone side by side, no submodules):
 
@@ -11,13 +11,13 @@ Sibling repositories (clone side by side, no submodules):
 |------|------|
 | [ArchForge](https://github.com/sofn/ArchForge) | Backend — `archforge-server-admin` `:8080`, `archforge-server-web` `:8081` |
 | [ArchForgeAdmin](https://github.com/sofn/ArchForgeAdmin) | Admin UI (vue-pure-admin) `:8848` → `:8080` |
-| [ArchForgeWeb](https://github.com/sofn/ArchForgeWeb) | C-end (Next.js) `:3000` → `:8081` |
+| [ArchForgeWeb](https://github.com/sofn/ArchForgeWeb) | C-end (React SPA + Node BFF) `:3000` → `:8081` |
 | **ArchForgeDocs** | This site |
-| [ArchForgeSpec](https://github.com/sofn/ArchForgeSpec) | Contracts / architecture / AI context |
+| [ArchForgeDemo](https://github.com/sofn/ArchForgeDemo) | Public demo deployment and daily rebuild |
 
 Backend developer CLI: `./archforge` from the ArchForge repo root.
 
-Auth is **sa-token** (not JWT). Admin success envelope is `{code,message,data}`; C-end errors are RFC 9457 ProblemDetail. Contracts live in ArchForgeSpec.
+Auth is **sa-token** (not JWT). Admin success envelope is `{code,message,data}`; C-end errors are RFC 9457 ProblemDetail. The backend owns the generated contract at `ArchForge/spec/openapi.yaml`; the former ArchForgeSpec repository is retired.
 
 ## Site map
 
@@ -49,7 +49,9 @@ npm run docs:preview  # Preview the production build
 
 The site is automatically deployed to GitHub Pages when `main` is updated via GitHub Actions.
 
-There is no hosted public product demo yet. Run Admin and Web locally (see the homepage).
+Try the [web demo](https://demo.lesofn.com) and [admin demo](https://admin-demo.lesofn.com). Accounts: `demo`, `demo.lead`, `demo.dev`, and `demo.market`; password: `demo123`. Demo data resets daily, with restricted shared-account settings and uploads.
+
+See the [roadmap](./docs/guide/roadmap.md) and [send feedback through GitHub issues](https://github.com/sofn/ArchForge/issues/new/choose).
 
 ## License
 
