@@ -1,6 +1,6 @@
 # 路线图
 
-更新于 **2026-12-31**。本页区分已合入可用的能力、**已在开放 PR 中实现但仍在等待 owner 审阅与合入**的能力，以及后续计划。开放 PR 中的内容尚未合入 `main`，也尚未部署到公开演示站。
+更新于 **2026-12-31**。本页区分已合入可用的能力、**已在开放 PR 中实现但仍在等待 owner 审阅与合入**的能力，以及后续计划。后端路线图 #22–#28 已汇总为 [ArchForge #30](https://github.com/sofn/ArchForge/pull/30)。开放 PR 中的内容尚未合入 `main`，也尚未部署到公开演示站。
 
 ## 现在可用
 
@@ -10,10 +10,10 @@ ArchForge 已提供管理端和 C 端、生成的 OpenAPI 契约、数据权限�
 
 ## 先修日常使用的问题（PR 审阅中）
 
-已在开放的交付与账号 PR 系列中实现（[ArchForge #22](https://github.com/sofn/ArchForge/pull/22)、[#23](https://github.com/sofn/ArchForge/pull/23)、[ArchForgeAdmin #6](https://github.com/sofn/ArchForgeAdmin/pull/6)、[ArchForgeWeb #24](https://github.com/sofn/ArchForgeWeb/pull/24)），仍等待 owner 合入：
+已在合并后的后端路线图 [ArchForge #30](https://github.com/sofn/ArchForge/pull/30) 与客户端 PR（[ArchForgeAdmin #6](https://github.com/sofn/ArchForgeAdmin/pull/6)、[ArchForgeWeb #24](https://github.com/sofn/ArchForgeWeb/pull/24)），仍等待 owner 合入：
 
 - 管理台个人资料页，以及验证旧密码并撤销现有会话的本人改密。
-- 生产环境按每表运行期权限读取已启用元表格；设计操作继续受设计器配置开关和设计器权限双重控制（[ArchForge #25](https://github.com/sofn/ArchForge/pull/25)）。
+- 生产环境按每表运行期权限读取已启用元表格；设计操作继续受设计器配置开关和设计器权限双重控制（[ArchForge #30](https://github.com/sofn/ArchForge/pull/30)）。
 - 按角色权限隐藏写操作按钮和状态控件；仪表盘使用真实日期和用户、文章图例。
 - 把注册参数接入注册策略，保存 C 端用户的昵称和头像。
 - 调度日志可配置保留期，修正一体化日志路径和追踪默认值。
@@ -21,11 +21,11 @@ ArchForge 已提供管理端和 C 端、生成的 OpenAPI 契约、数据权限�
 
 ## 再准备可用的 0.1.0 发行
 
-把平台 BOM 和可复用模块发布到 Maven Central，提供带版本的 CLI 下载和 amd64、arm64 镜像，在干净环境中构建并启动生成的项目。明确版本规则、变更日志和升级说明。发行准备（BOM 与发布打包 dry-run 闭包、CLI/安装脚本、多架构镜像流水线）在 [ArchForge #24](https://github.com/sofn/ArchForge/pull/24) 中，基于交付门禁分支。**0.1.0 尚未发布**：Maven Central namespace/token/签名配置以及任何 tag 或公开 Release 都仍是 owner 后续操作。
+把平台 BOM 和可复用模块发布到 Maven Central，提供带版本的 CLI 下载和 amd64、arm64 镜像，在干净环境中构建并启动生成的项目。明确版本规则、变更日志和升级说明。发行准备（BOM 与发布打包 dry-run 闭包、CLI/安装脚本、多架构镜像流水线）在 [ArchForge #30](https://github.com/sofn/ArchForge/pull/30) 中，与交付门禁一起审阅。**0.1.0 尚未发布**：Maven Central namespace/token/签名配置以及任何 tag 或公开 Release 都仍是 owner 后续操作。
 
 ## 然后推进可度量的 Agent 协作与生产元表格（PR 审阅中）
 
-已在 [ArchForge #25](https://github.com/sofn/ArchForge/pull/25) 及 [ArchForgeAdmin #7](https://github.com/sofn/ArchForgeAdmin/pull/7) 中实现，等待 owner 合入：
+已在 [ArchForge #30](https://github.com/sofn/ArchForge/pull/30) 及 [ArchForgeAdmin #7](https://github.com/sofn/ArchForgeAdmin/pull/7) 中实现，等待 owner 合入：
 
 - 生成模块与 task 样板的查询工具和公共分页契约对齐；MCP 与 CLI 的生成/迁移默认预览，明确 apply 才执行；清单指纹保护刷新时已修改文件不被覆盖。
 - 三个固定 Agent 基准任务已在隔离工作树中用采集脚本实际运行。记录结果逐字保留首次门禁与最终门禁结论及实测耗时（包括失败与模型服务中断）；未测得的人工修改行数和模型字段保持未测量，不做估算。基准临时提交不对外发布。
@@ -39,7 +39,7 @@ ArchForge 已提供管理端和 C 端、生成的 OpenAPI 契约、数据权限�
 
 ## 账号安全与 AI 对话
 
-已在开放的 [ArchForge #26](https://github.com/sofn/ArchForge/pull/26)、[#27](https://github.com/sofn/ArchForge/pull/27)、[#28](https://github.com/sofn/ArchForge/pull/28)、[ArchForgeAdmin #7](https://github.com/sofn/ArchForgeAdmin/pull/7) 和 [ArchForgeWeb #25](https://github.com/sofn/ArchForgeWeb/pull/25) 中实现，等待 owner 合入：
+已在开放的 [ArchForge #30](https://github.com/sofn/ArchForge/pull/30)、[ArchForgeAdmin #7](https://github.com/sofn/ArchForgeAdmin/pull/7) 和 [ArchForgeWeb #25](https://github.com/sofn/ArchForgeWeb/pull/25) 中实现，等待 owner 合入：
 
 - 首次登录或管理员重置后的强制改密（另支持可选密码过期），两个 realm 服务端同时强制；改密成功撤销全部会话。新密码与当前密码相同会被拒绝。
 - 可选管理台 TOTP：独立密钥加密存储、限流挑战验证、一次性恢复码、防重放，以及绑定/解绑/恢复码轮换时撤销会话。Admin 界面将受限会话引导至改密页，并提供 TOTP 登录和账号安全设置页；公开演示站共享账号在网关层继续禁止 TOTP/安全写操作。
